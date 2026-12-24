@@ -1,0 +1,10 @@
+html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;position:fixed;inset:0;width:100%}
+.live #wrap{height:100%}.live #stage{width:min(100vw,calc(100vh*.62));height:100%}
+#ph{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));background:#0d1422ee;color:#eef2fa;font:500 16px/1.6 "Readex Pro",Tahoma,sans-serif}#ph[hidden]{display:none}
+#ph form{width:min(100%,380px);display:grid;gap:8px}#ph h1{font:400 34px/1.2 Lalezar,Tahoma;margin-bottom:8px;text-align:center}#ph label{margin-top:8px;font-weight:700}#ph input{font:500 17px/1.4 ui-monospace,Menlo,monospace;width:100%;padding:12px 14px;border-radius:12px;border:1px solid #3a4a6b;background:#17213a;color:#fff;-webkit-user-select:text;user-select:text}#ph input:focus{outline:2px solid #ffc928;outline-offset:1px}#ph small{color:#9fb0cc;font-size:13.5px}
+#ph p{min-height:0;color:#9fb0cc}#ph p.er{color:#ffb020}#ph button{margin-top:6px;padding:13px;border-radius:12px;font-weight:700;font-size:18px}#ph .go{background:#ffc928;color:#1b1420}#ph .tr{background:#22304b;font-size:16px}
+#phL{display:grid;gap:3px;font-size:14px;color:#9fb0cc}#phL:empty{display:none}#phL b{color:#eef2fa;margin-top:8px}#phL span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#phP{position:fixed;left:50%;top:max(12px,calc(env(safe-area-inset-top) + 4px));transform:translate(-50%,-160%);z-index:40;padding:5px 16px;border-radius:99px;background:#1b1420e0;color:#fff;font:700 14px/1.6 "Readex Pro",Tahoma,sans-serif;transition:transform .3s;pointer-events:none;white-space:nowrap}#phP.on{transform:translate(-50%,0)}#phP.k{background:#1f9d5b}
+#phD{position:fixed;left:8px;bottom:max(8px,env(safe-area-inset-bottom));width:7px;height:7px;border-radius:50%;z-index:39;pointer-events:none}#phD.ok{background:#2fc67a}#phD.w{background:#ffb020}#phD.b{background:#ff5364}
+@media(orientation:landscape) and (max-height:500px){.live #stage{width:calc(100vh*9/16);height:100%}}
+#stage{touch-action:none}
