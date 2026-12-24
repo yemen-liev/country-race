@@ -51,5 +51,10 @@ $('#phT').onclick=()=>{stop();mark('');pill.classList.remove('on');box.hidden=tr
 let hold=0,at=null;const up=()=>{clearTimeout(hold);at=null},menu=()=>{at=null;if(box.hidden)open(run?'اللعبة شغالة وراك. اضغط ابدأ عشان ترجع لها.':'')};
 addEventListener('pointerdown',e=>{if(!box.hidden)return;sound();clearTimeout(hold);at=[e.clientX,e.clientY,performance.now()];hold=setTimeout(menu,1400)});addEventListener('pointermove',e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>24)up()});addEventListener('pointerup',()=>{if(at&&performance.now()-at[2]>1400)menu();up()});addEventListener('pointercancel',up);
 addEventListener('contextmenu',e=>{if(!box.contains(e.target))e.preventDefault()});
+/* من الشاشة الرئيسية: الآيفون يعطي ارتفاع ناقص، ناخذ ارتفاع الشاشة كامل */
+const root=document.documentElement,fit=()=>{const h=screen.height,on=(navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)&&innerWidth<innerHeight&&h>innerHeight&&h-innerHeight<110;if(/^(INPUT)$/.test(document.activeElement?.tagName||''))return;root.classList.toggle('sa',on);root.style.setProperty('--h',on?h+'px':'100%')};
+fit();for(const v of['resize','orientationchange','pageshow'])addEventListener(v,()=>setTimeout(fit,60));addEventListener('focusout',()=>setTimeout(()=>{scrollTo(0,0);fit()},120));
+/* لو الجوال سحب كرت الشاشة وما رجعه: نفتح الصفحة من جديد */
+let gone=0;const gl=$('#gl');gl.addEventListener('webglcontextlost',()=>gone=Date.now());gl.addEventListener('webglcontextrestored',()=>gone=0);setInterval(()=>{if(!gone||document.hidden)return;if(Date.now()-gone>8000)location.reload();},1000);document.addEventListener('visibilitychange',()=>{if(gone)gone=Date.now()});
 window.__ph={state:()=>({run:!!run,dot:dot.className,pill:pill.className.includes('on')?pill.textContent:'',box:!box.hidden,log:[...log]})};
 })();

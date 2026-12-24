@@ -82,7 +82,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #tt .tray{position:absolute;bottom:0;inset-inline:0;padding:12px 10px max(12px,env(safe-area-inset-bottom));border-radius:16px 16px 0 0;background:#17131af5;transform:translateY(105%);visibility:hidden;transition:transform .25s,visibility .25s}#tt .tray.on{transform:none;visibility:visible}#tt .tray h3{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:8px}#tt .tray h3 button{width:40px;height:32px;display:grid;place-items:center}#tt .tray h3 svg{width:16px}
 #tt .gr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#tt .gr button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border-radius:10px;background:#ffffff12;font-size:11.5px;font-weight:700}#tt .gr button:active{background:#ffffff30}#tt .gr svg{width:30px;height:30px}
 #tt .big{display:flex;align-items:center;gap:8px;margin-top:9px;min-height:40px;font-size:13px;font-weight:700;font-family:inherit}#tt .big input{flex:none;width:20px;height:20px;accent-color:#f2304f}
-</style><link rel="stylesheet" href="phone.css"></head>
+</style><link rel="stylesheet" href="phone.css?v=2"></head>
 <body>
 <div id="wrap"><main id="stage">
 <canvas id="gl" aria-label="سباق الطيارات"></canvas>
@@ -350,7 +350,7 @@ const grain=(()=>{const c=document.createElement('canvas');c.width=c.height=256;
 const wTime={value:0},wGrain={value:grain},C1=new THREE.Color(),C2=new THREE.Color();
 /* الرحلة: مدينة ثم ساحل ثم بحر ثم سحاب ثم ساحل مدينة ثانية. الارتفاع يتغير على طول الطريق */
 const TILE=48,CYC=6*TILE,ZG=.55,SC=4,CLD=33,UP=2.1,HP=[[0,0],[1.5,1],[2.1,5],[2.5,8],[2.9,15],[3.7,50],[4.15,52],[4.85,9],[5.3,2],[6,0]];
-const TX={};function tex(n,rep,pm){return TX[n]||(TX[n]=(async()=>{try{const im=new Image();im.src=n+'.webp';await im.decode();let b=im;try{b=await createImageBitmap(im,{imageOrientation:'flipY',premultiplyAlpha:pm?'premultiply':'none'})}catch(e){}
+const TX={};function tex(n,rep,pm){return TX[n]||(TX[n]=(async()=>{try{const im=new Image();im.src=n+'.webp';await im.decode();const b=im;
   const t=new THREE.Texture(b);t.flipY=b===im;t.premultiplyAlpha=!!pm&&b===im;t.wrapS=pm||rep===2?THREE.ClampToEdgeWrapping:THREE.MirroredRepeatWrapping;t.wrapT=rep===1?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;t.anisotropy=rep===2?4:8;t.needsUpdate=true;ren.initTexture(t);TX[n].t=t;return t}catch(e){return null}})())}
 const cityT=(i,m)=>`g_${BIOMES[i].f}${m}`,ready=[],got=n=>TX[n]&&TX[n].t||null,CG={};
 /* مجسمات المدينة: قطعة وحدة تتكرر، والمباني اللي على البحر تنحذف */
@@ -811,5 +811,5 @@ const go=()=>{startLand(0);$('#load').remove();
 loadCity(0).then(()=>{if(ready[0])go();else $('#load').textContent='ما اكتمل التحميل، حدّث الصفحة'});
 }
 </script>
-<script src="phone.js"></script></body>
+<script src="phone.js?v=2"></script></body>
 </html>
