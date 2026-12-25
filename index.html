@@ -82,7 +82,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #tt .tray{position:absolute;bottom:0;inset-inline:0;padding:12px 10px max(12px,env(safe-area-inset-bottom));border-radius:16px 16px 0 0;background:#17131af5;transform:translateY(105%);visibility:hidden;transition:transform .25s,visibility .25s}#tt .tray.on{transform:none;visibility:visible}#tt .tray h3{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:8px}#tt .tray h3 button{width:40px;height:32px;display:grid;place-items:center}#tt .tray h3 svg{width:16px}
 #tt .gr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#tt .gr button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border-radius:10px;background:#ffffff12;font-size:11.5px;font-weight:700}#tt .gr button:active{background:#ffffff30}#tt .gr svg{width:30px;height:30px}
 #tt .big{display:flex;align-items:center;gap:8px;margin-top:9px;min-height:40px;font-size:13px;font-weight:700;font-family:inherit}#tt .big input{flex:none;width:20px;height:20px;accent-color:#f2304f}
-</style><link rel="stylesheet" href="phone.css?v=5"></head>
+</style><link rel="stylesheet" href="phone.css?v=6"></head>
 <body>
 <div id="wrap"><main id="stage">
 <canvas id="gl" aria-label="سباق الطيارات"></canvas>
@@ -338,7 +338,7 @@ sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-14,righ
 let VW=11,VH=24; // نصف عرض وطول المنظر عند مستوى التنانين
 const FLY=5.2;
 const CAMZ=22,HC=15.5,HZN=.150,TW=.44; // ارتفاع الكاميرا فوق الطيارات، ومكان الأفق في الشاشة، وفتحة العدسة
-let pitch=.5,QL=1;function size(){const r=$('#stage').getBoundingClientRect(),d=Math.min(2.4,Math.max(devicePixelRatio||1,Math.min(1.6,820/Math.max(1,r.width))))*QL;ren.setPixelRatio(d);ren.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;
+let pitch=.5,QL=1;function size(){const r=$('#stage').getBoundingClientRect(),d=Math.min(3,Math.max(devicePixelRatio||1,Math.min(1.6,820/Math.max(1,r.width))))*QL;ren.setPixelRatio(d);ren.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;
   const v=TW/cam.aspect;cam.fov=2*Math.atan(v)*180/Math.PI;pitch=Math.atan((1-2*HZN)*v);cam.position.set(0,FLY+HC,CAMZ);cam.rotation.set(-pitch,0,0);cam.updateProjectionMatrix();cam.updateMatrixWorld()}
 const ray=new THREE.Vector3();
 function worldAt(nx,ny,y){ray.set(nx*2-1,1-ny*2,.5).unproject(cam).sub(cam.position);const k=(y-cam.position.y)/ray.y;return {x:cam.position.x+ray.x*k,z:cam.position.z+ray.z*k}}
@@ -805,9 +805,9 @@ if(TT){const W=$('#wrap'),F=$('#ttFeed'),PC=['#c9463a','#3a86c9','#3aa66b','#b07
 
 layout();new ResizeObserver(layout).observe($('#stage'));
 function draw(){ren.autoClear=false;ren.clear();ren.render(world,cam);ren.clearDepth();ren.render(scene,cam);ren.autoClear=true}
-/*Q*/const QS=[1,.86,.72];let qi=0,qT=0,qN=0,qS=0,qH=0,qB=0,qG=0,qUp=20,qR=-99,qC=0;
+/*Q*/const QS=[1,.9,.8];let qi=0,qT=0,qN=0,qS=0,qH=0,qB=0,qG=0,qUp=20,qR=-99,qC=0;
 function tuneQ(raw,loaded){if(raw>.25)return;qC+=raw;if(qC<12||!loaded&&qC<60)return; // وقت التحميل ما ينحسب
-  qT+=raw;if(raw>.12)qH++;else{qN++;qS+=raw}if(qT<3)return;const a=qS/Math.max(1,qN),slow=a>1/24||qH>6,good=a<1/27&&qH<3;qT=qN=qS=qH=0;
+  qT+=raw;if(raw>.12)qH++;else{qN++;qS+=raw}if(qT<3)return;const a=qS/Math.max(1,qN);window.__fps=Math.round(1/a);const slow=a>1/24||qH>6,good=a<1/27&&qH<3;qT=qN=qS=qH=0;
   if(slow){qG=0;if(++qB>1&&qi<QS.length-1){qB=0;if(qC-qR<30)qUp=Math.min(300,qUp*2);qi++;QL=QS[qi];layout()}}
   else{qB=0;qG=good?qG+3:0;if(qi&&qG>=qUp){qG=0;qi--;qR=qC;QL=QS[qi];layout()}}}/*Q*/
 let last=0;function loop(t){const raw=(t-last)/1000||.016,dt=Math.min(.05,raw);last=t;tuneQ(raw,ready.filter(Boolean).length>=BIOMES.length);demo();step(dt);if(cine.on){cine.update(dt);cine.render()}else draw();requestAnimationFrame(loop)}
@@ -817,5 +817,5 @@ const go=()=>{startLand(0);$('#load').remove();
 loadCity(0).then(()=>{if(ready[0])go();else $('#load').textContent='ما اكتمل التحميل، حدّث الصفحة'});
 }
 </script>
-<script src="phone.js?v=5"></script></body>
+<script src="phone.js?v=6"></script></body>
 </html>
