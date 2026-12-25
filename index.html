@@ -307,13 +307,13 @@ function whoosh(p){if(!sndOn)return;const t=ac.currentTime,n=ac.createBufferSour
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18+.4*p,t+.07);g.gain.exponentialRampToValueAtTime(.001,t+.5+p*.6);n.connect(f);f.connect(g);g.connect(duck);n.start(t);n.stop(t+1.3)}
 function playTune(id,force){if(!sndOn||songOf||SONGS[id]&&force!==2)return;const t=ac.currentTime;if(!force&&t-lastTune<CFG.tuneGap)return;lastTune=t;tune(ac,id,t+.03);duck.gain.setTargetAtTime(.45,t,.05);duck.gain.setTargetAtTime(1,t+3.4,.3)}
 /* أغنية الصدارة: تشتغل طول ما الدولة هي الأولى، وتوقف أول ما تتراجع */
-const SONGS={sa:'song-sa.mp3',ye:'song-ye.mp3',bg:'song-bg.mp3'},songs={};let songOf=null,songAt=0,songFd=0;
+const SONGS={sa:'song-sa.mp3',sa2:'song-sa2.mp3',ye:'song-ye.mp3',ps:'song-ps.mp3',eg:'song-eg.mp3',jo:'song-jo.mp3',qa:'song-qa.mp3',bg:'song-bg.mp3'},ALT={sa:['sa','sa2']},altN={}/* أغنيتين للسعودية بالتناوب */,songs={};let songOf=null,songAt=0,songFd=0;
 function songSetup(){for(const id in SONGS){if(songs[id])continue;const e=new Audio(),g=ac.createGain();e.loop=true;e.preload='auto';e.src=SONGS[id];g.gain.value=0;ac.createMediaElementSource(e).connect(g);g.connect(master);songs[id]={e,g};
   e.muted=true;const p=e.play();p&&p.then(()=>{if(songOf!==id){e.pause();e.currentTime=0}e.muted=false}).catch(()=>{e.muted=false})}} // فتح الصوت من لمسة المستخدم
 function songStop(){if(!songOf)return;const id=songOf,{e,g}=songs[id];songOf=null;const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.12);duck.gain.setTargetAtTime(1,t,.2);setTimeout(()=>{if(songOf!==id)e.pause()},600)}
 function songFade(){ // بعد التحية ومع الانطلاق: تتلاشى لين تختفي قبل الجولة الجاية
   songFd=1;if(!songOf||!sndOn)return;const id=songOf,{e,g}=songs[id],t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.setTargetAtTime(0,t+.05,1.05);duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(1,t,.9)}
-function songTick(id,now){if(!SONGS[id])id='bg'; // تنادى كل لقطة مع رمز المتصدر
+let songB='',songK='';function songTick(id,now){if(!SONGS[id])id='bg';if(id!==songB){songB=id;const L=ALT[id];songK=L?L[(altN[id]=(altN[id]??-1)+1)%L.length]:id}id=songK; // تنادى كل لقطة مع رمز المتصدر
   if(songFd)return;
   if(!sndOn){return}
   if(songOf&&songOf!==id){songStop();songAt=0;playTune(id,true)}
