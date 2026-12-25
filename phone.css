@@ -8,4 +8,8 @@ html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-we
 #phD{position:fixed;left:8px;bottom:max(8px,env(safe-area-inset-bottom));width:7px;height:7px;border-radius:50%;z-index:39;pointer-events:none}#phD.ok{background:#2fc67a}#phD.w{background:#ffb020}#phD.b{background:#ff5364}
 @media(orientation:landscape) and (max-height:500px){.live #stage{width:calc(100vh*9/16);height:100%}}
 #stage{touch-action:none}
-html.sa,html.sa body{position:static;height:var(--h)}html.sa.live #wrap{position:absolute;top:0;left:0;width:100%;height:var(--h)}html.sa #ph{position:absolute;inset:0 0 auto;height:var(--h)}html.sa #phP,html.sa #phD{position:absolute;bottom:auto}html.sa #phP{top:calc(var(--h) - 92px)}html.sa #phD{top:calc(var(--h) - 42px)}html.sa.live #stage{height:var(--h);width:100vw}
+html.sa,html.sa body{position:static;height:var(--h)}html.sa.live #wrap{position:absolute;top:0;left:0;width:100%;height:var(--h)}html.sa #ph{position:absolute;inset:0 0 auto;height:var(--h)}html.sa #phP,html.sa #phD{position:absolute;bottom:auto}html.sa #phP{top:calc(var(--h) - 92px)}html.sa #phD{top:calc(var(--h) - 66px)}html.sa.live #stage{height:var(--h);width:100vw}
+/* iOS cuts ordinary layers above the last strip of the screen, own layers reach the edge */
+html.sa #stage,html.sa #ph{will-change:transform}html.sa #vig,html.sa #red,html.sa #flash,html.sa #win{will-change:opacity;transform:translateZ(0)}html.sa #phD{transform:translateZ(0)}
+/* no dark layer over the picture, only a light tint behind the clock and round name */
+#vig{background:linear-gradient(#0a1c3a70,#0000 14%)!important}
