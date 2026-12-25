@@ -82,7 +82,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #tt .tray{position:absolute;bottom:0;inset-inline:0;padding:12px 10px max(12px,env(safe-area-inset-bottom));border-radius:16px 16px 0 0;background:#17131af5;transform:translateY(105%);visibility:hidden;transition:transform .25s,visibility .25s}#tt .tray.on{transform:none;visibility:visible}#tt .tray h3{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:8px}#tt .tray h3 button{width:40px;height:32px;display:grid;place-items:center}#tt .tray h3 svg{width:16px}
 #tt .gr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#tt .gr button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border-radius:10px;background:#ffffff12;font-size:11.5px;font-weight:700}#tt .gr button:active{background:#ffffff30}#tt .gr svg{width:30px;height:30px}
 #tt .big{display:flex;align-items:center;gap:8px;margin-top:9px;min-height:40px;font-size:13px;font-weight:700;font-family:inherit}#tt .big input{flex:none;width:20px;height:20px;accent-color:#f2304f}
-</style><link rel="stylesheet" href="phone.css?v=4"></head>
+</style><link rel="stylesheet" href="phone.css?v=5"></head>
 <body>
 <div id="wrap"><main id="stage">
 <canvas id="gl" aria-label="سباق الطيارات"></canvas>
@@ -171,7 +171,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 const CFG={
   hold:120,         // ثواني الصمود في المركز الأول للفوز بالجولة
   resetHold:false,  // false: الجولة دقيقتين ثابتة، والأول في نهايتها يفوز. true: العداد يرجع لدقيقتين كل ما تغير الأول
-  cruise:.45,       // سرعة الطيران بدون دعم (وحدة بالثانية)
+  cruise:0,       // سرعة الطيران بدون دعم (وحدة بالثانية)
   like:.1,          // نقاط اللايك الواحد: كل 50 لايك تساوي وردة
   gift:5,           // نقاط كل عملة: الوردة 5، و5000 عملة = 25000
   fly:14,           // سرعة الطيران فوق الأرض (شكل فقط، ما تأثر على النقاط)
@@ -534,7 +534,7 @@ function ring(d,s,delay=0){const m=rings[ri=(ri+1)%rings.length];m.t=-delay;m.S=
 
 const cine={on:false,start:()=>false,stop(){},size(){},update(){},render(){},load:async()=>{}};
 /* ================= حالة السباق ================= */
-const st=TEAMS.map((t,i)=>({t,i,pos:R()*2,push:0,pow:0,gifts:0,x:0,off:0}));
+const st=TEAMS.map((t,i)=>({t,i,pos:0,push:0,pow:0,gifts:0,x:0,off:0}));
 let order=st.slice(),wins=TEAMS.map(()=>0),phase='race',winT=0,shake=0,sel=2;
 /* 25000 تنكتب 25K */
 const short=n=>{const f=(v,u)=>(v<100?Math.floor(v*10)/10:Math.floor(v))+u;return n<1e4?String(n):n<1e6?f(n/1e3,'K'):f(n/1e6,'M')};
@@ -617,7 +617,7 @@ function finish(s){phase='win';winT=CFG.winSeconds;wins[s.i]++;const e=scs[s.i].
   $('#pass').classList.remove('on');$('#stage').classList.add('won');const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');w.classList.add('cine');shake=.6;whoosh(1);winFx=0;heroOn(s)}
 let winFx=0;const spin=t=>2*Math.PI*(sm(t,1.1,2.7)-(hero?sm(t,WC.go+.75,WC.go+2.1):sm(t,6.2,7.9)));
 function reset(){heroOff();cine.stop();hold=CFG.hold;holdOf=-1;songStop();songAt=songFd=0;round++;const w=round%BIOMES.length;if(ready[w])startLand(w);
-  const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');st.forEach((s,i)=>{s.pos=R()*2;s.push=s.pow=s.gifts=0;s.sup=s.cap=null;0});order=st.slice().sort((a,b)=>b.pos-a.pos);leadId=-1;phase='race';$('#win').classList.remove('on');$('#stage').classList.remove('won');st.forEach(s=>{s.m=null;s.k0=s.c?99:undefined});banner(`الجولة ${round+1}: ${BIOMES[w].n}`);late.splice(0).forEach(gift)}
+  const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');st.forEach((s,i)=>{s.pos=0;s.push=s.pow=s.gifts=0;s.sup=s.cap=null;0});order=st.map(s=>[R(),s]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);leadId=-1;phase='race';$('#win').classList.remove('on');$('#stage').classList.remove('won');st.forEach(s=>{s.m=null;s.k0=s.c?99:undefined});banner(`الجولة ${round+1}: ${BIOMES[w].n}`);late.splice(0).forEach(gift)}
 
 /* ================= الحركة ================= */
 let time=0,SL=[],WINP=[0,0,1,0,0,0];
@@ -725,17 +725,18 @@ function heroCam(){const w=$('#win');if(!hero||phase!=='win')return;const t=CFG.
   const cl=t<WC.go-.45?k:1-ss5(t,WC.back,WC.end),j=.006*sc*cl;hP.x+=Math.sin(time*2.1)*j+Math.sin(time*60)*shake*.10*(t>WC.go?1:0);hP.y+=Math.sin(time*2.9+1)*j+Math.sin(time*71)*shake*.08*(t>WC.go?1:0);
   if(t<WC.go-.45)cam_.copy(hP);cam.position.copy(hP);hM.lookAt(hP,hD,hUp);cam.quaternion.setFromRotationMatrix(hM);cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();lens(tw,lerp(1,.22,cl))}
 const cam_=hv(),hv0=hv();
+const PT=s=>Math.floor(s.pos+1e-6); // النقاط مثل ما تطلع على الشاشة
 function step(dt){
   camHome();cam.position.x=0;cam.updateMatrixWorld();time+=dt;
   if(phase==='race'){
     for(const s of st){const q=Math.min(s.push,s.push*dt*2.2+dt*1.2);s.push-=q;s.pos+=q+CFG.cruise*dt*(1+.25*Math.sin(time*.3+s.i*1.7));s.pow=Math.max(0,s.pow-dt*.32)}
-    const old=order.map(s=>s.i);for(let n=0;n<order.length;n++)for(let k=0;k<order.length-1;k++)if(order[k+1].pos>order[k].pos+1.5)[order[k],order[k+1]]=[order[k+1],order[k]];
+    const old=order.map(s=>s.i);for(let n=0;n<order.length;n++)for(let k=0;k<order.length-1;k++)if(PT(order[k+1])>PT(order[k]))[order[k],order[k+1]]=[order[k+1],order[k]];
     if(time-lastPass>2.3)for(let k=0;k<3;k++){const a=order[k],b=order[k+1];if(old.indexOf(a.i)>old.indexOf(b.i)&&time>3){lastPass=time;overtook(a,b);break}}
-    if(order[0].i!==holdOf){if(CFG.resetHold||holdOf<0)hold=CFG.hold;holdOf=order[0].i}hold-=dt;if(hold<=0){for(const s of st){s.pos+=s.push;s.push=0}order.sort((a,b)=>b.pos-a.pos);finish(order[0])}
+    if(order[0].i!==holdOf){if(CFG.resetHold||holdOf<0)hold=CFG.hold;holdOf=order[0].i}hold-=dt;if(hold<=0){for(const s of st){s.pos+=s.push;s.push=0}order.sort((a,b)=>Math.round(b.pos*1e3)-Math.round(a.pos*1e3));if(PT(order[0])>0)finish(order[0]);else{reset();banner('ما دعم أحد، نبدأ جولة جديدة')}}
   }else{winT-=dt;$('#winNext').textContent=`الجولة الجاية ${BIOMES[(round+1)%BIOMES.length].n}، تبدأ بعد ${Math.max(0,Math.ceil(winT))} ث`;if(winT<=0)reset()}
   const lead=order[0],sec=Math.max(0,Math.ceil(hold)),bi=round%BIOMES.length;
   if(ptsShown!==sec){ptsShown=sec;$('#go i').style.width=hold/CFG.hold*100+'%';$('#clock').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');$('#head').classList.toggle('hot',sec<=10&&phase==='race');{const l=sec<=CFG.last&&phase==='race',S=$('#stage');if(l!==S.classList.contains('last')){S.classList.toggle('last',l);if(l){swish30();banner('آخر 30 ثانية، الهدايا دبل')}}}if(sec<=10&&sec>0&&phase==='race')tick(sec)}
-  {let m=1e9;order.forEach((s,k)=>{m=Math.min(m,Math.floor(s.pos));const e=scs[s.i];if(s.sk!==k){s.sk=k;e.style.order=k;e.classList.toggle('lead',!k)}if(s.sn!==m){s.sn=m;e.querySelector('b').textContent=m;cells[s.i].querySelector('.pt').textContent=short(m)}})}
+  {let m=1e9;order.forEach((s,k)=>{m=Math.min(m,PT(s));const e=scs[s.i];if(s.sk!==k){s.sk=k;e.style.order=k;e.classList.toggle('lead',!k)}if(s.sn!==m){s.sn=m;e.querySelector('b').textContent=m;cells[s.i].querySelector('.pt').textContent=short(m)}})}
   const key=lead.i+round*100;if(leadId!==key){leadId=key;$('#sub').textContent=`جولة ${BIOMES[bi].n}`;cells.forEach((c,i)=>c.classList.toggle('lead',i===lead.i))}
   // الأرض
   const v=(CFG.fly+lead.pow*CFG.fly*.7)*dt;
@@ -804,12 +805,17 @@ if(TT){const W=$('#wrap'),F=$('#ttFeed'),PC=['#c9463a','#3a86c9','#3aa66b','#b07
 
 layout();new ResizeObserver(layout).observe($('#stage'));
 function draw(){ren.autoClear=false;ren.clear();ren.render(world,cam);ren.clearDepth();ren.render(scene,cam);ren.autoClear=true}
-let last=0,fN=0,fS=0;function loop(t){const raw=(t-last)/1000||.016,dt=Math.min(.05,raw);last=t;if(raw<.5){fS+=raw;if(++fN>=50){if(fS/fN>1/27&&QL>.45){QL=Math.max(.45,QL*.82);layout()}fN=fS=0}}demo();step(dt);if(cine.on){cine.update(dt);cine.render()}else draw();requestAnimationFrame(loop)}
+/*Q*/const QS=[1,.86,.72];let qi=0,qT=0,qN=0,qS=0,qH=0,qB=0,qG=0,qUp=20,qR=-99,qC=0;
+function tuneQ(raw,loaded){if(raw>.25)return;qC+=raw;if(qC<12||!loaded&&qC<60)return; // وقت التحميل ما ينحسب
+  qT+=raw;if(raw>.12)qH++;else{qN++;qS+=raw}if(qT<3)return;const a=qS/Math.max(1,qN),slow=a>1/24||qH>6,good=a<1/27&&qH<3;qT=qN=qS=qH=0;
+  if(slow){qG=0;if(++qB>1&&qi<QS.length-1){qB=0;if(qC-qR<30)qUp=Math.min(300,qUp*2);qi++;QL=QS[qi];layout()}}
+  else{qB=0;qG=good?qG+3:0;if(qi&&qG>=qUp){qG=0;qi--;qR=qC;QL=QS[qi];layout()}}}/*Q*/
+let last=0;function loop(t){const raw=(t-last)/1000||.016,dt=Math.min(.05,raw);last=t;tuneQ(raw,ready.filter(Boolean).length>=BIOMES.length);demo();step(dt);if(cine.on){cine.update(dt);cine.render()}else draw();requestAnimationFrame(loop)}
 const go=()=>{startLand(0);$('#load').remove();
   if(/^#test/.test(location.hash))window.T={get HR(){return HR},loadPilot,cam,WC,winT:()=>CFG.winSeconds-winT,get noise(){return noise},flapS,swishS,setHold:v=>{hold=v},getHold:()=>hold,wins:()=>wins,fire,flame,aura,dragons,step,demo,st,cine,render:()=>cine.on?cine.render():draw(),initAudio,tune,TUNES,finish,layout,order:()=>order.map(s=>s.t.id),order2:()=>order,phase:()=>phase,pj:project,world:()=>[cityAt(cyc),+(path/TILE).toFixed(2),+alt.toFixed(1)],setPath:v=>{path=v*TILE},wd:world,ren};else requestAnimationFrame(loop);
   (async()=>{await loadCity(1);await loadPilot();await loadCity(2)})()};
 loadCity(0).then(()=>{if(ready[0])go();else $('#load').textContent='ما اكتمل التحميل، حدّث الصفحة'});
 }
 </script>
-<script src="phone.js?v=4"></script></body>
+<script src="phone.js?v=5"></script></body>
 </html>

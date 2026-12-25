@@ -9,7 +9,7 @@ const box=document.createElement('div');box.id='ph';box.innerHTML=`<form autocom
 <p id="phM" role="status"></p><button class="go">ابدأ</button><button type="button" class="tr" id="phT">جرّب بدون بث</button><div id="phL"></div></form>`;
 document.body.append(box);const pill=document.createElement('div');pill.id='phP';pill.setAttribute('role','status');document.body.append(pill);const dot=document.createElement('i');dot.id='phD';document.body.append(dot);
 let fails=0,hid=0;let user=LS.get('sd_user')||'manadeeb.ksa',key=LS.get('sd_key'),ws=null,timer=0,run=0,gap=0,everLive=false,lastMsg=0;$('#phU').value=user;$('#phK').value=key;
-const log=[],note=t=>{log.unshift(t);log.length=Math.min(log.length,6);if(!box.hidden)$('#phL').innerHTML=log.length?'<b>آخر ما وصل</b>'+log.map(x=>'<span dir="auto">'+esc(x)+'</span>').join(''):''};
+const log=[],note=t=>{log.unshift(t);log.length=Math.min(log.length,6);if(!box.hidden)feed()};let likes=0;const feed=()=>$('#phL').innerHTML=log.length||likes?'<b>آخر ما وصل</b>'+(likes?'<span>لايكات: '+likes+'</span>':'')+log.map(x=>'<span dir="auto">'+esc(x)+'</span>').join(''):'';
 let pt=0;const say=(t,cls,ms)=>{clearTimeout(pt);pill.textContent=t;pill.className=cls||'';pill.classList.add('on');if(ms)pt=setTimeout(()=>pill.classList.remove('on'),ms)},mark=c=>{dot.className=c};
 /* لو شخصين لهم نفس الاسم ما ينخلطون */
 const names=new Map(),owner=new Map(),nm=u=>{const id=String(u?.uniqueId||u?.displayId||u?.userId||u?.id||u?.idStr||'?');if(names.has(id))return names.get(id);let n=String(u?.nickname||id).replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g,'').trim()||id;while(owner.has(n))n+='\u200B';names.set(id,n);owner.set(n,id);return n};
@@ -22,7 +22,7 @@ function gift(d){const g=d.giftDetails||d.gift||{},id=String(d.giftId||g.id||'')
 function handle(m){const d=m.data||{};switch(m.type){
   case'WebcastGiftMessage':if(!dup(d))gift(d);break;
   case'WebcastChatMessage':if(!dup(d)){const u=nm(d.user),x=String(d.comment??d.content??'').slice(0,120);R().comment({user:u,text:x});note(u+': '+x)}break;
-  case'WebcastLikeMessage':if(!dup(d))R().like({user:nm(d.user),count:Math.max(1,+(d.likeCount??d.count)||1)});break;
+  case'WebcastLikeMessage':if(!dup(d)){const n=Math.max(1,+(d.likeCount??d.count)||1);likes+=n;R().like({user:nm(d.user),count:n})}break;
   case'room.status':if(d.state==='offline'||d.state==='ended')say('البث ما بدأ للحين','w');break}}
 const url=()=>BASE+'?'+new URLSearchParams({uniqueId:user,apiKey:key,'features.bundleEvents':'true','features.schemaVersion':'v2'});
 function live(){if(everLive&&dot.className==='ok')return;everLive=true;gap=0;fails=0;mark('ok');say('متصل ببثك','k',3500);box.hidden=true}
@@ -36,7 +36,7 @@ function connect(){if(!run)return;clearTimeout(timer);const id=run;let s;try{s=n
     if(c===4429){again(45,'فيه اتصال ثاني مفتوح، ننتظر','w');return}
     gap=Math.min(40,gap?gap*1.7:3);if(!everLive&&++fails===4){stop();mark('b');pill.classList.remove('on');open('ما قدرنا نتصل. تأكد من النت ومن مفتاح الربط، واضغط ابدأ.');return}again(gap,everLive?'':'ما قدرنا نتصل، بنعيد المحاولة','w')}}
 function stop(){run=0;clearTimeout(timer);try{ws&&ws.close()}catch(e){}ws=null}
-function open(msg){box.hidden=false;$('#phM').textContent=msg||'';$('#phM').className=msg&&!run?'er':'';$('#phL').innerHTML='';if(log.length)$('#phL').innerHTML='<b>آخر ما وصل</b>'+log.map(x=>'<span dir="auto">'+esc(x)+'</span>').join('')}
+function open(msg){box.hidden=false;$('#phM').textContent=msg||'';$('#phM').className=msg&&!run?'er':'';feed()}
 /* الشاشة ما تطفي وقت البث */
 let lock=null;const wake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}catch(e){}};const fresh=()=>{const o=ws;ws=null;try{o&&o.close()}catch(e){}lastMsg=Date.now();connect()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(run||demo)wake();if(run&&(!ws||ws.readyState>1||Date.now()-hid>15000&&Date.now()-lastMsg>15000))fresh()});
