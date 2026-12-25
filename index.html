@@ -21,6 +21,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sh{text-shadow:0 .3cqw 0 #000a,0 0 1.6cqw #000c}
 #aim{position:absolute;left:0;top:0;z-index:2;pointer-events:none;opacity:0}#aim svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 2px #0009)}#aim .rt{transform-origin:50px 50px}
 #chp{position:absolute;left:44.7%;top:12.9%;z-index:3;pointer-events:none;opacity:0;transition:opacity .25s}#chp.on{opacity:1}#chp>div{transform:translateX(-50%);display:flex;align-items:center;gap:1.4cqw;padding:.6cqw 3.6cqw;border-radius:99px;background:#d3141f;color:#fff;font:400 5.6cqw/1.45 Lalezar,sans-serif;white-space:nowrap;animation:chp .8s infinite}#chp svg{width:5cqw;height:5cqw}@keyframes chp{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.07)}}
+#stage #bar{width:10.4cqw!important;left:.8cqw!important;background:none!important;padding:0!important}
+#stage #bar.pts button,#stage #bar.pts.many button{height:5.6cqw!important;gap:.8cqw!important}
+#stage #bar .fl,#bar.pts .fl,#bar.pts.many .fl{width:4cqw!important}
+#stage #bar button>svg,#stage #bar.many button>svg,#stage #bar .gi,#stage #bar.many .gi{width:3.4cqw!important;height:3.4cqw!important;opacity:.85}
+#stage #bar .fl i{box-shadow:0 0 0 .18cqw #fffc}#stage #bar button.lead .fl i{box-shadow:0 0 0 .35cqw var(--gold)}
+#stage #bar.pts .wn:not([hidden]){top:50%;right:auto;left:calc(100% + .7cqw);transform:translateY(-50%)}
 </style>
 <style>
 /* عمود الهدايا على اليسار: من فوق لتحت */
@@ -88,7 +94,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tag .tp{position:absolute;left:0;top:4.1cqw;transform:translateX(-50%);display:flex;align-items:center;gap:.4cqw;font:400 3.5cqw/1 Lalezar,sans-serif;color:#ffd54a;text-shadow:0 .3cqw 0 #000a,0 0 1.6cqw #000c}.tag .tp svg{width:2.9cqw;height:2.9cqw;flex:none}.tag .in1{display:none}.tag.np .tp,.tag.r1 .tp{display:none}.tag.r1:not(.np) .in1{display:inline;font:400 3.2cqw/1 Lalezar,sans-serif;color:#7a2b00}
 #hint{position:absolute;left:44.7%;top:12.9%;z-index:2;pointer-events:none;opacity:0;transition:opacity .35s}#hint.on{opacity:1}#hint>div{position:absolute;left:0;top:0;transform:translateX(-50%);display:flex;align-items:center;gap:1.3cqw;padding:.8cqw 2.8cqw;border-radius:99px;background:#1b1420d9;color:#fff;font:700 3.7cqw/1.5 "Readex Pro",sans-serif;white-space:nowrap;opacity:0;transition:opacity .45s}#hint>div.on{opacity:1}#hint svg{width:4.2cqw;height:4.2cqw;flex:none}.won #hint{opacity:0!important}</style></head>
 <body>
-<div id="wrap"><main id="stage" class="calm"><div id="hint"><div><svg viewBox="0 0 24 24"><path d="M5 2v20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M6.5 3.5c4-2 7 2 13 0V13c-6 2-9-2-13 0z" fill="#ffc928"/></svg><span>أرسل اسم دولتك وشارك</span></div><div><svg viewBox="0 0 24 24"><path d="M12 21S3 15.2 3 8.9A4.9 4.9 0 0 1 12 6.200a4.9 4.9 0 0 1 9 2.700C21 15.200 12 21 12 21z" fill="#ff3b6b" stroke="#fff" stroke-width="1.3"/></svg><span>التكبيس يدعم نقاط دولتك</span></div></div>
+<div id="wrap"><main id="stage" class="calm"><div id="hint"></div>
 <canvas id="gl" aria-label="سباق الطيارات"></canvas>
 
 <style>
@@ -118,7 +124,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @keyframes pass{0%{opacity:0;transform:scale(1.7)}12%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.94)}}
 </style>
 <div id="vig"></div><div id="red"></div><div id="flash"></div>
-<div id="head" class="sh"><div id="sub" class="big"></div><b id="clock" class="big">2:00</b><b id="dbl" class="big">النقطة ×2</b><div id="go"><i></i></div></div>
+<div id="head" class="sh"><div id="sub" class="big"></div><b id="clock" class="big">2:00</b><div id="go"><i></i></div></div>
 <div id="tags"></div><div id="score" class="sh"></div><div id="pops"></div>
 <div id="pass" class="big"></div>
 
@@ -180,7 +186,7 @@ const CFG={
   like:.1,          // نقاط اللايك الواحد: كل 50 لايك تساوي وردة
   gift:5,           // نقاط كل عملة: الوردة 5، و5000 عملة = 25000
   fly:14,           // سرعة الطيران فوق الأرض (شكل فقط، ما تأثر على النقاط)
-  last:30,          // آخر ثواني الجولة: الهدايا دبل
+  last:30,          // آخر ثواني الجولة
   craft:'jet',      // شكل المتسابق: jet = طيارة ، dragon = تنين
   maxTeams:10,      // أقصى عدد دول في السباق
   tuneGap:4,        // أقل ثواني بين أغنية وأغنية
@@ -612,7 +618,7 @@ function gift({user,gift:g,team,count=1,coins=1}){
   user=String(user??'مشاهد');if(phase!=='race'){if(late.length<500)late.push({user,gift:g,team,count,coins});return}count=Math.max(1,Number(count)||1);coins=Math.max(1,Number(coins)||1);
   let i=team!=null?team:TEAMS.findIndex(t=>t.gift.toLowerCase()===String(g).toLowerCase());
   const own=i>=0||fans.has(user);if(i<0)i=fans.has(user)?fans.get(user):order[order.length-1].i; if(!st[i])return; // هدية عامة: تروح لدولة المشاهد، ولو ما اختار دولة تساعد الأخير
-  if(own){fans.set(user,i);fixed.add(user)}const s=st[i];s.act=time;const x2=hold<=CFG.last?2:1,add=CFG.gift*coins*count*x2,k=clamp(Math.pow(coins,.72)*count*x2*.0659,.12,1); // k: قوة المؤثرات على الشاشة بس
+  if(own){fans.set(user,i);fixed.add(user)}const s=st[i];s.act=time;const x2=1,add=CFG.gift*coins*count*x2,k=clamp(Math.pow(coins,.72)*count*x2*.0659,.12,1); // k: قوة المؤثرات على الشاشة بس
   const newCap=support(s,user,coins*count);s.push+=add;onEvent&&onEvent('gift',user,i,count,team==null&&TEAMS[i].gift!==g?coins:0);s.pow=Math.max(s.pow,.45+k*.75);s.gifts+=count;
   const nr=k>.6?5:k>.25?3:1;for(let q=0;q<nr;q++)ring(i,3+k*7,q*.13);
   if(k>.6){shake=.5;s.mega=2.2;for(let q=0;q<70;q++){const a=R()*6.3,v=5+R()*13;spark(s.x,FLY,s.z,Math.cos(a)*v,Math.sin(a)*v,.5+R()*.6,.45+R()*.6)}
@@ -824,7 +830,7 @@ function step(dt){
   if(phase==='race'){let n=0;for(const s of order)if(PT(s)>0)n++;n=Math.min(3,n);if(n!==FS){FS=n;layout(1);$('#stage').classList.toggle('calm',!n)}}
   hintTick();swTick(dt);
   const lead=order[0],sec=Math.max(0,Math.ceil(hold)),bi=round%BIOMES.length;
-  if(ptsShown!==sec){ptsShown=sec;$('#go i').style.width=hold/CFG.hold*100+'%';$('#clock').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');$('#head').classList.toggle('hot',sec<=10&&phase==='race');{const l=sec<=CFG.last&&phase==='race',S=$('#stage');if(l!==S.classList.contains('last')){S.classList.toggle('last',l);if(l){swish30();banner('آخر 30 ثانية، النقطة ×2')}}}if(sec<=10&&sec>0&&phase==='race')tick(sec)}
+  if(ptsShown!==sec){ptsShown=sec;$('#go i').style.width=hold/CFG.hold*100+'%';$('#clock').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');$('#head').classList.toggle('hot',sec<=10&&phase==='race');{const l=sec<=CFG.last&&phase==='race',S=$('#stage');if(l!==S.classList.contains('last')){S.classList.toggle('last',l);if(l){swish30();banner('آخر 30 ثانية')}}}if(sec<=10&&sec>0&&phase==='race')tick(sec)}
   {let m=1e9;order.forEach((s,k)=>{m=Math.min(m,PT(s));const e=scs[s.i];if(s.sk!==k){s.sk=k;e.style.order=k;e.classList.toggle('lead',!k)}if(s.sn!==m){s.sn=m;e.querySelector('b').textContent=m;{const v=m>0?short(m):'',T_=tags[s.i];T_.querySelector('.in1').textContent=v;T_.querySelector('.tp b').textContent=v;T_.classList.toggle('np',!v)}}})}
   const key=lead.i+round*100;if(leadId!==key){leadId=key;$('#sub').textContent=`جولة ${BIOMES[bi].n}`;cells.forEach((c,i)=>c.classList.toggle('lead',i===lead.i))}
   // الأرض
