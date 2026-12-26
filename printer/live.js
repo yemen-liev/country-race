@@ -19,6 +19,9 @@ const print=(j,a,b)=>{const q=P().add(j);if(!q){return}if(q!==j)return;Promise.a
 /* متابعة: ورقة وحدة لكل شخص في البث */
 const fans=new Set();
 const follow=u=>{const id=uid(u);if(fans.has(id))return;fans.add(id);const name=who(u);note(name+': متابعة');print({id,name},pic('u'+id,urls(u.profilePictureMedium,u.profilePictureLarge,u.profilePicture,u.avatarMedium,u.avatarThumb)),null)};
+/* أول 20 يدخلون البث: ورقة ترحيب لكل واحد، عشان الشاشة تتحرك من البداية */
+const HELLO=20,came=new Set();
+const enter=u=>{const id=uid(u);if(id==='?'||came.size>=HELLO||came.has(id)||fans.has(id))return;came.add(id);const name=who(u);note(`${name}: دخل البث (${came.size} من ${HELLO})`);print({id,name,hi:true},pic('u'+id,urls(u.profilePictureMedium,u.profilePictureLarge,u.profilePicture,u.avatarMedium,u.avatarThumb)),null)};
 /* الهدايا المتتالية: ننتظر لين يخلص الشخص، وتطلع ورقة وحدة بالمجموع */
 const open_=new Map(),shut=k=>{const c=open_.get(k);if(!c)return;clearTimeout(c.t);const n=c.n-c.done;c.done=c.n;c.t=setTimeout(()=>open_.delete(k),9e4);if(n<1)return;const u=c.u,id=uid(u),name=who(u);note(`${name}: ${c.name} ×${n} (${n*c.coins} عملة)`);print({id,name,gid:c.gid,n,coins:c.coins},pic('u'+id,urls(u.profilePictureMedium,u.profilePictureLarge,u.profilePicture,u.avatarMedium,u.avatarThumb)),pic('g'+c.gid,c.im))};
 const gift=d=>{const g=d.giftDetails||d.gift||{},gid=String(d.giftId||g.id||'0'),type=+(g.giftType||g.type||0),grp=String(d.groupId||'0'),total=Math.max(1,+d.repeatCount||1),combo=type?type===1:!!(g.combo||grp!=='0'),end=!combo||+d.repeatEnd===1||d.repeatEnd===true;
@@ -29,6 +32,7 @@ const isFollow=d=>{const k=String(d.common?.displayText?.key||d.displayType||'')
 function handle(m){const d=m.data||{};switch(m.type){
   case'WebcastGiftMessage':if(d.user&&!dup(d))gift(d);break;
   case'WebcastSocialMessage':if(d.user&&!dup(d)&&isFollow(d))follow(d.user);break;
+  case'WebcastMemberMessage':if(d.user&&!dup(d)&&(d.action===undefined||+d.action===1||/JOIN/i.test(d.action)))enter(d.user);break;
   case'room.status':if(d.state==='offline'||d.state==='ended')say('البث ما بدأ للحين','w');break}}
 const url=()=>BASE+'?'+new URLSearchParams({uniqueId:user,apiKey:key,'features.bundleEvents':'true','features.schemaVersion':'v2'});
 function live(){if(everLive&&dot.className==='ok')return;everLive=true;gap=0;fails=0;mark('ok');say('متصل ببثك','k',3500);box.hidden=true}
@@ -37,7 +41,7 @@ function connect(){if(!run)return;clearTimeout(timer);const id=run;let s;try{s=n
   s.onmessage=e=>{if(id!==run)return;lastMsg=Date.now();let o;try{o=JSON.parse(e.data)}catch(x){return}const l=Array.isArray(o.messages)?o.messages:o.type?[o]:[];for(const m of l){try{if(/^Webcast|^roomInfo|^tiktok\.connect/.test(m.type))live();handle(m)}catch(x){console.error(x)}}};
   s.onclose=e=>{if(id!==run||ws!==s)return;ws=null;const c=e.code;
     if(c===4401||c===4403){run=0;mark('b');pill.classList.remove('on');menu('المفتاح غلط أو ناقص. انسخه من جديد من موقع Euler Stream والصقه.');return}
-    if(c===4404||c===4005){if(c===4005){everLive=false;fans.clear()}again(25,c===4005?'انتهى البث':'ننتظر البث يبدأ');return}
+    if(c===4404||c===4005){if(c===4005){everLive=false;fans.clear();came.clear()}again(25,c===4005?'انتهى البث':'ننتظر البث يبدأ');return}
     if(c===4400){run=0;mark('b');menu('اسم الحساب غلط. اكتبه بدون @.');return}
     if(c===4429){again(45,'فيه اتصال ثاني مفتوح. اقفل لعبة الطيارات');return}
     gap=Math.min(40,gap?gap*1.7:3);if(!everLive&&++fails===4){stop();mark('b');pill.classList.remove('on');menu('ما قدرنا نتصل. تأكد من النت ومن مفتاح الربط، واضغط ابدأ.');return}again(gap,everLive?'':'ما قدرنا نتصل، بنعيد المحاولة')}}
@@ -52,7 +56,7 @@ $('#ph form').onsubmit=e=>{e.preventDefault();const u=$('#phU').value.trim().rep
   document.activeElement?.blur?.();user=u;key=k;$('#phU').value=u;LS.set('sd_user',u);LS.set('sd_key',k);if(demo){stopDemo();P().clear()}stop();everLive=false;gap=0;fails=0;box.hidden=true;sound();wake();P().half(true);run=Date.now();connect()};
 /* تجربة بدون بث: نفس أشكال صفحة التجربة */
 function stopDemo(){clearInterval(demo);demo=0}
-$('#phT').onclick=()=>{stop();mark('');pill.classList.remove('on');box.hidden=true;sound();wake();stopDemo();P().half(true);const N=['أبو فهد','نورة','سلطان','Khaled','أم ريان','ماجد','Sara','عبدالعزيز'],G=[[0,20],[1,5],[3,60],null,[5,99]];let i=0;const go=()=>{if(P().waiting()>1)return;const g=G[i%5],j={id:'d'+i,name:N[i%8],pic:P().pic('p'+i%4+'.jpg'),ready:true};if(g)Object.assign(j,{gid:'d'+g[0],n:g[1],coins:1,gift:P().pic('g'+g[0]+'.png')});P().add(j);i++};go();demo=setInterval(go,2500);say('هذي تجربة، ما هي بث','w',4000)};
+$('#phT').onclick=()=>{stop();mark('');pill.classList.remove('on');box.hidden=true;sound();wake();stopDemo();P().half(true);const N=['أبو فهد','نورة','سلطان','Khaled','أم ريان','ماجد','Sara','عبدالعزيز'],G=['hi',[0,20],null,[3,60],'hi',[1,5]];let i=0;const go=()=>{if(P().waiting()>1)return;const g=G[i%6],j={id:'d'+i,name:N[i%8],pic:P().pic('p'+i%4+'.jpg'),ready:true};if(g==='hi')j.hi=true;else if(g)Object.assign(j,{gid:'d'+g[0],n:g[1],coins:1,gift:P().pic('g'+g[0]+'.png')});P().add(j);i++};go();demo=setInterval(go,2500);say('هذي تجربة، ما هي بث','w',4000)};
 /* ضغطة مطولة على الشاشة ترجع الإعدادات */
 let hold=0,at=null;const up=()=>{clearTimeout(hold);at=null},ask=()=>{at=null;if(box.hidden)menu(run?'الماكينة شغالة وراك. اضغط ابدأ عشان ترجع لها.':'')};
 addEventListener('pointerdown',e=>{if(!box.hidden)return;sound();clearTimeout(hold);at=[e.clientX,e.clientY];hold=setTimeout(ask,1400)});addEventListener('pointermove',e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>24)up()});addEventListener('pointerup',up);addEventListener('pointercancel',up);

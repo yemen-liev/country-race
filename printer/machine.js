@@ -65,11 +65,11 @@ const load=n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{I[n]=i;$('pc
 /* ---- the page of each supporter ---- */
 const letter=name=>{const c=document.createElement('canvas');c.width=c.height=480;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,480);g.addColorStop(0,'#1d6a4c');g.addColorStop(1,'#0c3a29');x.fillStyle=g;x.fillRect(0,0,480,480);x.fillStyle='#ecd9a8';x.textAlign='center';x.textBaseline='middle';x.font='800 270px Print,Tahoma,sans-serif';x.fillText([...name][0]||'',240,250);return c};
 const box=()=>{const c=document.createElement('canvas');c.width=c.height=200;const x=c.getContext('2d');x.fillStyle='#b3261e';x.fillRect(28,88,144,96);x.fillRect(16,58,168,36);x.fillStyle='#e2b04c';x.fillRect(86,58,28,126);x.lineWidth=13;x.strokeStyle='#e2b04c';x.beginPath();x.ellipse(70,38,28,16,.5,0,7);x.stroke();x.beginPath();x.ellipse(130,38,28,16,-.5,0,7);x.stroke();return c};
-const art=(k,name,pic,gift,n)=>{pic=pic||letter(name);if(k&&!gift)gift=box();const f=D.fr[k],s=1024/1800,h=Math.round(f.h*600*s),mk=()=>{const c=document.createElement('canvas');c.width=1024;c.height=h;return c};
+const art=(k,name,pic,gift,n,hi)=>{pic=pic||letter(name);if(k&&!gift)gift=box();const f=D.fr[k],s=1024/1800,h=Math.round(f.h*600*s),mk=()=>{const c=document.createElement('canvas');c.width=1024;c.height=h;return c};
  const c=mk(),x=c.getContext('2d');x.fillStyle='#f7f4ec';x.fillRect(0,0,1024,h);const[px,py,r]=f.pic.map(v=>v*s);x.save();x.beginPath();x.arc(px,py,r,0,7);x.clip();const z=Math.max(2*r/pic.width,2*r/pic.height);x.imageSmoothingQuality='high';x.drawImage(pic,px-pic.width*z/2,py-pic.height*z/2,pic.width*z,pic.height*z);x.restore();
  if(f.gold){const m=mk(),y=m.getContext('2d');y.drawImage(I['fr2.webp'],0,0,1024,h);y.globalCompositeOperation='source-in';y.fillStyle='#b98a35';y.fillRect(0,0,1024,h);x.drawImage(m,0,0)}else x.drawImage(I['fr'+k+'.webp'],0,0,1024,h);
  const line=(t,y,fs,max,c)=>{x.fillStyle=c;x.textAlign='center';x.direction=/[\u0600-\u06ff]/.test(t)?'rtl':'ltr';fs*=s;do{x.font=`800 ${fs}px Print,Cairo,Tahoma,sans-serif`;fs*=.95}while(x.measureText(t).width>max*s&&fs>14);x.fillText(t,f.name[0]*s,y*s)};
- line(name,f.name[1]-(k===2?18:0),[190,250,235][k],[790,1330,1330][k],'#17110d');line(k?'شكرًا لدعمك':'متابع جديد',f.name[1]+[150,184,176][k],[104,122,122][k],[790,1200,1200][k],k===1?'#7a2f2a':'#4a3a2c');
+ line(name,f.name[1]-(k===2?18:0),[190,250,235][k],[790,1330,1330][k],'#17110d');line(k?'شكرًا لدعمك':hi?'نوّرت البث':'متابع جديد',f.name[1]+[150,184,176][k],[104,122,122][k],[790,1200,1200][k],k===1?'#7a2f2a':'#4a3a2c');
  // the gift and its count, in a small medallion on the rim of the photo
  const an=.72,BX=px+(r+6*s)*Math.cos(an)+44*s,BY=py+(r+6*s)*Math.sin(an)-6*s,BR=178*s;
  if(gift){x.beginPath();x.arc(BX,BY,BR,0,7);x.fillStyle='#f7f4ec';x.fill();x.lineWidth=12*s;x.strokeStyle=f.gold?'#b98a35':'#7a2f2a';x.stroke();const z=204*s/Math.max(gift.width,gift.height);x.drawImage(gift,BX-gift.width*z/2,BY-52*s-gift.height*z/2,gift.width*z,gift.height*z);
@@ -88,7 +88,7 @@ const play=(n,g=1,p0=0,p1=p0,dur=0)=>{window.__log&&window.__log.push([time,n]);
  if(dur){v.gain.setValueAtTime(g,t+dur*.8);v.gain.linearRampToValueAtTime(0,t+dur)}let o=v;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.setValueAtTime(p0,t);o.pan.linearRampToValueAtTime(p1,t+L);v.connect(o)}s.connect(v);o.connect(bus);s.start(t);if(dur)s.stop(t+dur+.02)};
 const pick=(p,n)=>p+Math.floor(Math.random()*n);
 let si=0,ci=0,bed=null;
-const S=()=>SETS[si],fast=()=>queue.length>2;
+const S=()=>SETS[si],fast=()=>busy()>2;
 // a continuous recording runs while the head prints
 const run=()=>{const s=S(),n=s.k+'_l';if(!s.loop||bed||!ac||ac.state!=='running'||!buf[n]||document.hidden)return;const t=ac.currentTime,o=ac.createBufferSource(),v=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():null;o.buffer=buf[n];o.loop=true;o.loopStart=.1;o.loopEnd=.1+s.loop;o.playbackRate.value=s.rate*(fast()?1.2:1);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(1,t+.06);o.connect(v);if(p){v.connect(p);p.connect(bus)}else v.connect(bus);o.start(t,.1);bed={o,v,p}};
 const halt=()=>{if(!bed)return;const t=ac.currentTime;bed.v.gain.cancelScheduledValues(t);bed.v.gain.setValueAtTime(bed.v.gain.value,t);bed.v.gain.linearRampToValueAtTime(0,t+.07);bed.o.stop(t+.09);bed=null};
@@ -102,15 +102,18 @@ let blank,sheets=[],act,queue=[],ph='idle',f=0,dir=1,feed=null,time=0,cnt=0,pct=
 const rnd=(a,b)=>a+Math.random()*(b-a),calmT=[1,0,0,0],calmC=[0,0,0,0];
 const gn=[0,0,0],fresh=()=>({e:YE,len:6,pg:null,row:0,cu:0,bl:0,gp:0,ct:[0,0,0,0],tr:calmT,k1:rnd(.75,1.25),k2:rnd(-1,1),rot:rnd(.45,1.5)*(Math.random()<.5?-1:1)*Math.PI/180,dx:rnd(-.05,.05),dy:rnd(.09,.17),rest:rnd(.05,.095)});
 const kind=j=>j.n?j.n*j.coins>50?2:1:0;
-const add=j=>{if(j.n){const w=queue.find(q=>q.n&&q.id===j.id&&q.gid===j.gid);if(w){w.n+=j.n;return w}let i=queue.findIndex(q=>!q.n);if(i<0)i=queue.length;queue.splice(i,0,j)}else{if(queue.filter(q=>!q.n).length>=20)return null;queue.push(j)}return j};
+// order on paper: gifts, then follows, then people who just came in
+const rank=j=>j.n?0:j.hi?2:1,busy=()=>queue.filter(q=>!q.hi).length;
+const add=j=>{if(j.n){const w=queue.find(q=>q.n&&q.id===j.id&&q.gid===j.gid);if(w){w.n+=j.n;return w}}else if(!j.hi){queue=queue.filter(q=>!(q.hi&&q.id===j.id));if(queue.filter(q=>rank(q)===1).length>=20)return null}
+ let i=queue.findIndex(q=>rank(q)>rank(j));if(i<0)i=queue.length;queue.splice(i,0,j);return j};
 const say=()=>{};
 const ez=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 // one tick = 1/60 s; the head follows the exact Blender run, frame by frame
 const tick=()=>{
  time++;
  let nx=-1;if(ph==='idle'&&queue.length&&!(sheets.length&&sheets[sheets.length-1].free<26))nx=queue.findIndex(q=>q.ready);
- if(nx>=0){const j=queue.splice(nx,1)[0],k=kind(j);act.pg=art(k,j.name,j.pic,j.gift,j.n);act.k=k;j.done=true;act.full=act.pg.h+LEAD+TAIL;act.row=LEAD;ph='print';say();pass()}
- const sp=queue.length>2?2:1;
+ if(nx>=0){const j=queue.splice(nx,1)[0],k=kind(j);act.pg=art(k,j.name,j.pic,j.gift,j.n,j.hi);act.k=k;j.done=true;act.full=act.pg.h+LEAD+TAIL;act.row=LEAD;ph='print';say();pass()}
+ const sp=busy()>2?2:1;
  for(let z=0;z<sp;z++){
   if(ph==='print'){
    if(f<NF-1)f++;
