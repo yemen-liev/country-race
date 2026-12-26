@@ -20,7 +20,7 @@ let ac=null,out=null;const buf={},pend={};
 let tune=null,stuck=0;
 // the leading country's own song plays until another one passes it; a country without a song leaves the race music on
 const SONG={0:['m-sa','m-sa2'],1:['m-ye'],2:['m-eg'],3:['m-ps'],4:['m-jo'],5:['m-qa']},near_={};let cur=-1,part=0,swap=0;
-const lead=()=>{const i=top3[0];return h[i].win>0&&SONG[i]?i:-1};
+const lead=()=>{const i=top3[0];return h[i].win*GOAL+h[i].n>0&&SONG[i]?i:-1};
 function put(){const f=cur<0?'song':SONG[cur][part];tune.loop=cur<0||SONG[cur].length<2;tune.src=near_[f]||'a/'+f+'.mp3';tune.play().catch(()=>{})}
 function music(){if(!tune)return;const w=lead(),n=performance.now();if(w!==cur&&n-swap>4000){cur=w;part=0;swap=n;put()}}
 setInterval(music,500);
@@ -46,7 +46,7 @@ function send(i,n,im){if(!ready)return;if(n>=GOAL)return pour(i,n,im);const sp=n
 const ez=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u)};
 
 // one coin is 1/50 of the track; coins past the 50th wait for the next lap
-function add(i,n){const o=h[i];o.n+=n;aim(i);chips(i)}
+function add(i,n){const o=h[i];o.n+=n;o.at=++turn;aim(i);board()}
 const due=i=>pours.reduce((a,p)=>p.i===i&&p.got?a+p.u-p.got:a,0),hot=i=>h[i].n>=GOAL||due(i)>0;   // due: coins already sent and still on their way
 function aim(i){const o=h[i];if(!o.out)o.to=o.n>=GOAL?FIN+.6:START+o.n*STEP}
 const chips=()=>{};
@@ -84,7 +84,7 @@ function party(){if(calm)return;const co=['#f7c02e','#0f9a4d','#fff','#ffd964'];
 
 /* scoreboard */
 let top3=[0,1,2],turn=0;   // on a tie, whoever got there first stays ahead
-function board(){top3=h.map((o,i)=>i).sort((a,b)=>h[b].win-h[a].win||(h[a].at||0)-(h[b].at||0)||a-b).slice(0,3)}
+function board(){top3=h.map((o,i)=>i).sort((a,b)=>h[b].win*GOAL+h[b].n-h[a].win*GOAL-h[a].n||(h[a].at||0)-(h[b].at||0)||a-b).slice(0,3)}
 function rr(x,y,w,hh,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+hh,r);g.arcTo(x+w,y+hh,x,y+hh,r);g.arcTo(x,y+hh,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 const cell=(m,k,c,w,hh,x,y,dw=w,dh=hh)=>g.drawImage(m,k%c*w,(k/c|0)*hh,w,hh,x,y,dw,dh);
 function rail(m,per,y,off,sc){const sf=off*sc%per;g.drawImage(m,sf,0,W-sf,m.height,0,y,W-sf,m.height);g.drawImage(m,W-per,0,sf,m.height,W-sf,y,sf,m.height)}
