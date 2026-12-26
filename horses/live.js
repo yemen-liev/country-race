@@ -20,10 +20,10 @@ const GIFT=[['Rose',5655,'وردة'],['Heart Me',7934],['TikTok',5269],['Love Le
 const slot=(id,name)=>GIFT.findIndex(g=>g.some(v=>typeof v==='number'?String(v)===id:low(v)===low(name)));
 const WORDS=['السعودية سعودي سعودية ksa saudi 🇸🇦','اليمن يمن يمني يمنية yemen 🇾🇪','مصر مصري مصرية egypt 🇪🇬','فلسطين فلسطيني فلسطينية palestine 🇵🇸','الأردن اردن اردني اردنية jordan 🇯🇴','قطر قطري قطرية qatar 🇶🇦','سوريا سورية سوري syria 🇸🇾','العراق عراق عراقي عراقية iraq 🇮🇶','المغرب مغرب مغربي مغربية morocco 🇲🇦','الجزائر جزائر جزائري جزائرية algeria 🇩🇿'];
 const norm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي'),WL=WORDS.map(w=>new Set(norm(w).split(' ')));
-const land=s=>{const f=String(s||'').match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);if(f){const i=WL.findIndex(w=>w.has(f[0]));if(i>=0)return i}for(const w of norm(s).split(/[^\p{L}]+/u)){if(!w)continue;const i=WL.findIndex(l=>l.has(w)||w.length>4&&/^[وف]/.test(w)&&l.has(w.slice(1)));if(i>=0)return i}return-1};
-/* اللي كتب اسم دولته: كل هداياه لها، حتى لو أرسل هدية دولة ثانية، ولو كتب غيرها ينتقل. اللي ما كتب: هدية الدولة تختارها. اللي ما اختار شي يساعد الأخير */
-const fans=new Map(),typed=new Set(),NAMES=()=>P().C;
-const put=(d,i,n,coins,name,im)=>{const id=uid(d.user),own=i>=0||fans.has(id);if(typed.has(id)||i<0)i=fans.has(id)?fans.get(id):P().last();if(own)fans.set(id,i);const v=n*coins;note(`${who(d.user)}: ${name} ×${n} (${v} عملة) ← ${NAMES()[i]}`);
+const lands=s=>{const o=[],put_=i=>{if(i>=0&&!o.includes(i))o.push(i)};for(const f of String(s||'').match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu)||[])put_(WL.findIndex(w=>w.has(f)));for(const w of norm(s).split(/[^\p{L}]+/u)){if(!w)continue;const b=w.replace(/^(?:[وفب]?ال|[وف]?لل|[وفبل])/,'');put_(WL.findIndex(l=>l.has(w)||b.length>2&&l.has(b)))}return o};
+/* المشاهد يختار دولته بكتابة اسمها أو بهديتها، وبعدها أي هدية منه تنحسب لها. ما تتغير إلا إذا كتب اسم دولة ثانية. اللي ما اختار شي يساعد الأخير */
+const fans=new Map(),NAMES=()=>P().C;
+const put=(d,i,n,coins,name,im)=>{const id=uid(d.user),own=i>=0||fans.has(id);if(fans.has(id))i=fans.get(id);else if(i<0)i=P().last();if(own)fans.set(id,i);const v=n*coins;note(`${who(d.user)}: ${name} ×${n} (${v} عملة) ← ${NAMES()[i]}`);
   if(v>=50&&im.length)Promise.race([pic('g'+name,im),new Promise(o=>setTimeout(o,1800))]).then(m=>P().send(i,v,m||P().pic('k'+i)));else P().send(i,v)};
 /* الهدايا المتتالية توصل أكثر من مرة بعدد يزيد: نحسب الزيادة بس */
 const combo=new Map(),shown=new Set();
@@ -34,8 +34,8 @@ const gift=d=>{const g=d.giftDetails||d.gift||{},gid=String(d.giftId||g.id||''),
 const real=(i,im)=>pic('g'+i,im).then(m=>{if(!m)return;try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d',{willReadFrequently:true}),w=m.naturalWidth,h=m.naturalHeight,k=122/Math.max(w,h);x.drawImage(m,64-w*k/2,64-h*k/2,w*k,h*k);if(x.getImageData(5,5,1,1).data[3]>40&&x.getImageData(122,5,1,1).data[3]>40)return;P().setPic(i,c)}catch(e){}});
 /* 50 لايك = عملة وحدة */
 const lk=Array(11).fill(0);let likes=0;const like=d=>{const n=Math.max(1,+(d.likeCount??d.count)||1),id=uid(d.user),i=fans.has(id)?fans.get(id):10;likes+=n;lk[i]+=n;const c=Math.floor(lk[i]/50);if(c){lk[i]-=c*50;P().coin(i<10?i:P().last(),c)}};
-/* بعد ما يختار، ما تتغير دولته إلا إذا كتب اسم الدولة لحاله، مو لأنه ذكرها وسط كلام */
-const chat=d=>{const x=String(d.comment??d.content??'').slice(0,120),i=land(x);if(i<0)return;const id=uid(d.user);if(typed.has(id)&&(fans.get(id)===i||norm(x).split(/[^\p{L}]+/u).filter(Boolean).length>2))return;fans.set(id,i);typed.add(id);note(`${who(d.user)}: اختار ${NAMES()[i]}`)};
+/* لو كتب اسم دولة ثانية ينتقل لها. ولو ذكر دولته مع غيرها يبقى عليها */
+const chat=d=>{const L=lands(String(d.comment??d.content??'').slice(0,120));if(!L.length)return;const id=uid(d.user);if(fans.has(id)&&L.includes(fans.get(id)))return;fans.set(id,L[0]);note(`${who(d.user)}: اختار ${NAMES()[L[0]]}`)};
 const seen=new Set(),dup=d=>{const m=d?.common?.msgId;if(!m||m==='0')return false;if(seen.has(m))return true;seen.add(m);if(seen.size>4000)seen.delete(seen.values().next().value);return false};
 function handle(m){const d=m.data||{};switch(m.type){
   case'WebcastGiftMessage':if(d.user&&!dup(d))gift(d);break;
@@ -49,7 +49,7 @@ function connect(){if(!run)return;clearTimeout(timer);const id=run;let s;try{s=n
   s.onmessage=e=>{if(id!==run)return;lastMsg=Date.now();let o;try{o=JSON.parse(e.data)}catch(x){return}const l=Array.isArray(o.messages)?o.messages:o.type?[o]:[];for(const m of l){try{if(/^Webcast|^roomInfo|^tiktok\.connect/.test(m.type))live();handle(m)}catch(x){console.error(x)}}};
   s.onclose=e=>{if(id!==run||ws!==s)return;ws=null;const c=e.code;
     if(c===4401||c===4403){run=0;mark('b');pill.classList.remove('on');menu('المفتاح غلط أو ناقص. انسخه من جديد من موقع Euler Stream والصقه.');return}
-    if(c===4404||c===4005){if(c===4005){everLive=false;fans.clear();typed.clear()}again(25,c===4005?'انتهى البث':'ننتظر البث يبدأ');return}
+    if(c===4404||c===4005){if(c===4005){everLive=false;fans.clear()}again(25,c===4005?'انتهى البث':'ننتظر البث يبدأ');return}
     if(c===4400){run=0;mark('b');menu('اسم الحساب غلط. اكتبه بدون @.');return}
     if(c===4429){again(45,'فيه اتصال ثاني مفتوح. اقفل لعبة الطيارات وماكينة الطباعة');return}
     gap=Math.min(40,gap?gap*1.7:3);if(!everLive&&++fails===4){stop();mark('b');pill.classList.remove('on');menu('ما قدرنا نتصل. تأكد من النت ومن مفتاح الربط، واضغط ابدأ.');return}again(gap,everLive?'':'ما قدرنا نتصل، بنعيد المحاولة')}}
@@ -63,7 +63,7 @@ const sound=()=>{try{P().wake()}catch(e){}};
 $('#ph form').onsubmit=e=>{e.preventDefault();const u=$('#phU').value.trim().replace(/^.*tiktok\.com\/@?/i,'').replace(/^@/,'').replace(/[/?].*$/,''),k=$('#phK').value.trim();if(!u){menu('اكتب اسم حسابك.');return}if(!k){menu('الصق مفتاح الربط أول.');return}
   document.activeElement?.blur?.();user=u;key=k;$('#phU').value=u;LS.set('sd_user',u);LS.set('sd_key',k);const was=demo;stopDemo();stop();begin(was);everLive=false;gap=0;fails=0;box.hidden=true;sound();wake();P().half(true);run=Date.now();connect()};
 /* نفس البث: ترجع النتيجة. بث جديد: تبدأ من صفر */
-let on=0;const begin=was=>{if(on&&!was)return;on=1;lk.fill(0);const x=P().back();if(!x){P().reset();fans.clear();typed.clear()}else for(const[u,i,w]of x.fans||[]){fans.set(u,i);if(w!==0)typed.add(u)}P().keep(()=>({fans:[...fans].slice(-3000).map(f=>[...f,typed.has(f[0])?1:0])}))};
+let on=0;const begin=was=>{if(on&&!was)return;on=1;lk.fill(0);const x=P().back();if(!x){P().reset();fans.clear()}else for(const[u,i]of x.fans||[])fans.set(u,i);P().keep(()=>({fans:[...fans].slice(-3000)}))};
 /* تجربة بدون بث */
 function stopDemo(){clearInterval(demo);demo=0}
 $('#phT').onclick=()=>{stop();on=0;mark('');pill.classList.remove('on');box.hidden=true;sound();wake();stopDemo();P().half(true);P().keep(null);P().reset();let i=0;demo=setInterval(()=>{if(P().busy()>60)return;const n=++i%14===0?100:1+Math.floor(Math.random()*5);P().send(Math.floor(Math.random()*10),n)},900);say('هذي تجربة، ما هي بث','w',4000)};
