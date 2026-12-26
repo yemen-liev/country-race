@@ -82,7 +82,7 @@ const SN=['d0','d1',...CUTS.flatMap(c=>c[1]),...SETS.flatMap(s=>s.k==='w'?['w0',
 for(const n of SN)raw[n]=fetch('a/s/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>null);
 // iPhone stops a page's sound whenever another app takes over; a looping media track keeps the page an audio player, and every touch brings the sound back
 let tune=null,tuneG=null,stuck=0;
-const build=()=>{ac=new(window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.gain.value=2.3;const c=ac.createDynamicsCompressor();c.threshold.value=-13;c.knee.value=10;c.ratio.value=4;c.attack.value=.004;c.release.value=.16;bus.connect(c);c.connect(ac.destination);
+const build=()=>{ac=new(window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.gain.value=1;const c=ac.createDynamicsCompressor();c.threshold.value=-13;c.knee.value=10;c.ratio.value=4;c.attack.value=.004;c.release.value=.16;bus.connect(c);c.connect(ac.destination);
  ac.onstatechange=()=>{if(ac.state==='running')stuck=0};
  for(const n of SN)if(!buf[n])raw[n].then(b=>b&&ac.decodeAudioData(b.slice(0),d=>{buf[n]=d},()=>{}))};
 const wake=()=>{try{if(!tune){tune=new Audio('a/s/quiet.mp3');tune.loop=true;tune.setAttribute('playsinline','')}if(tune.paused)tune.play().catch(()=>{});
