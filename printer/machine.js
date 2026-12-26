@@ -69,7 +69,7 @@ const art=(k,name,pic,gift,n,hi)=>{pic=pic||letter(name);if(k&&!gift)gift=box();
  const c=mk(),x=c.getContext('2d');x.fillStyle='#f7f4ec';x.fillRect(0,0,1024,h);const[px,py,r]=f.pic.map(v=>v*s);x.save();x.beginPath();x.arc(px,py,r,0,7);x.clip();const z=Math.max(2*r/pic.width,2*r/pic.height);x.imageSmoothingQuality='high';x.drawImage(pic,px-pic.width*z/2,py-pic.height*z/2,pic.width*z,pic.height*z);x.restore();
  if(f.gold){const m=mk(),y=m.getContext('2d');y.drawImage(I['fr2.webp'],0,0,1024,h);y.globalCompositeOperation='source-in';y.fillStyle='#b98a35';y.fillRect(0,0,1024,h);x.drawImage(m,0,0)}else x.drawImage(I['fr'+k+'.webp'],0,0,1024,h);
  const line=(t,y,fs,max,c)=>{x.fillStyle=c;x.textAlign='center';x.direction=/[\u0600-\u06ff]/.test(t)?'rtl':'ltr';fs*=s;do{x.font=`800 ${fs}px Print,Cairo,Tahoma,sans-serif`;fs*=.95}while(x.measureText(t).width>max*s&&fs>14);x.fillText(t,f.name[0]*s,y*s)};
- line(name,f.name[1]-(k===2?18:0),[190,250,235][k],[790,1330,1330][k],'#17110d');line(k?'شكرًا لدعمك':hi?'نوّرت البث':'متابع جديد',f.name[1]+[150,184,176][k],[104,122,122][k],[790,1200,1200][k],k===1?'#7a2f2a':'#4a3a2c');
+ line(name,f.name[1]-(k===2?18:0),[190,250,235][k],[790,1330,1330][k],'#17110d');line(k?'شكرًا لدعمك':hi||'متابع جديد',f.name[1]+[150,184,176][k],[104,122,122][k],[790,1200,1200][k],k===1?'#7a2f2a':'#4a3a2c');
  // the gift and its count, in a small medallion on the rim of the photo
  const an=.72,BX=px+(r+6*s)*Math.cos(an)+44*s,BY=py+(r+6*s)*Math.sin(an)-6*s,BR=178*s;
  if(gift){x.beginPath();x.arc(BX,BY,BR,0,7);x.fillStyle='#f7f4ec';x.fill();x.lineWidth=12*s;x.strokeStyle=f.gold?'#b98a35':'#7a2f2a';x.stroke();const z=204*s/Math.max(gift.width,gift.height);x.drawImage(gift,BX-gift.width*z/2,BY-52*s-gift.height*z/2,gift.width*z,gift.height*z);
@@ -92,7 +92,8 @@ const play=(n,g=1,p0=0,p1=p0,dur=0)=>{window.__log&&window.__log.push([time,n]);
  if(dur){v.gain.setValueAtTime(g,t+dur*.8);v.gain.linearRampToValueAtTime(0,t+dur)}let o=v;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.setValueAtTime(p0,t);o.pan.linearRampToValueAtTime(p1,t+L);v.connect(o)}s.connect(v);o.connect(bus);s.start(t);if(dur)s.stop(t+dur+.02)};
 const pick=(p,n)=>p+Math.floor(Math.random()*n);
 let si=0,ci=0,bed=null;
-const S=()=>SETS[si],fast=()=>busy()>2;
+const S=()=>SETS[si],fast=()=>busy()>2||!!(act&&act.k===0&&queue[0]&&queue[0].n);   // hurry when many wait, or when a gift waits behind a small sheet
+
 // a continuous recording runs while the head prints
 const run=()=>{const s=S(),n=s.k+'_l';if(!s.loop||bed||!ac||ac.state!=='running'||!buf[n]||document.hidden)return;const t=ac.currentTime,o=ac.createBufferSource(),v=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():null;o.buffer=buf[n];o.loop=true;o.loopStart=.1;o.loopEnd=.1+s.loop;o.playbackRate.value=s.rate*(fast()?1.2:1);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(1,t+.06);o.connect(v);if(p){v.connect(p);p.connect(bus)}else v.connect(bus);o.start(t,.1);bed={o,v,p}};
 const halt=()=>{if(!bed)return;const t=ac.currentTime;bed.v.gain.cancelScheduledValues(t);bed.v.gain.setValueAtTime(bed.v.gain.value,t);bed.v.gain.linearRampToValueAtTime(0,t+.07);bed.o.stop(t+.09);bed=null};
@@ -102,22 +103,23 @@ const feedS=()=>{const s=S();if(s.loop){run();return}play(s.k==='w'?pick('f',5):
 const outS=d=>{halt();play(S().k==='w'?'load':S().k+'_e',1,0,0,d)};
 const cutS=d=>{const c=CUTS[ci][1];play(c[Math.floor(Math.random()*c.length)],1,-.4*dir,.4*dir,d)};
 /* ---- machine ---- */
-let blank,sheets=[],act,queue=[],ph='idle',f=0,dir=1,feed=null,time=0,cnt=0,pct=-1,scr;
+let did=[],blank,sheets=[],act,queue=[],ph='idle',f=0,dir=1,feed=null,time=0,cnt=0,pct=-1,scr;
 const rnd=(a,b)=>a+Math.random()*(b-a),calmT=[1,0,0,0],calmC=[0,0,0,0];
 const gn=[0,0,0],fresh=()=>({e:YE,len:6,pg:null,row:0,cu:0,bl:0,gp:0,ct:[0,0,0,0],tr:calmT,k1:rnd(.75,1.25),k2:rnd(-1,1),rot:rnd(.45,1.5)*(Math.random()<.5?-1:1)*Math.PI/180,dx:rnd(-.05,.05),dy:rnd(.09,.17),rest:rnd(.05,.095)});
 const kind=j=>j.n?j.n*j.coins>50?2:1:0;
-// order on paper: gifts, then follows, then people who just came in
-const rank=j=>j.n?0:j.hi?2:1,busy=()=>queue.filter(q=>!q.hi).length;
-const add=j=>{if(j.n){const w=queue.find(q=>q.n&&q.id===j.id&&q.gid===j.gid);if(w){w.n+=j.n;return w}}else if(!j.hi){queue=queue.filter(q=>!(q.hi&&q.id===j.id));if(queue.filter(q=>rank(q)===1).length>=20)return null}
- let i=queue.findIndex(q=>rank(q)>rank(j));if(i<0)i=queue.length;queue.splice(i,0,j);return j};
+// order on paper: gifts before everyone, then follows, 50 likes, first comments, people who just came in, and last the sheets that only keep the machine busy
+const RANK={like:2,chat:3,hi:4,idle:5},rank=j=>j.n?0:RANK[j.why]||1,busy=()=>queue.filter(q=>rank(q)<4).length;
+const add=j=>{j.t0=time;const R=rank(j);if(!R){const w=queue.find(q=>q.n&&q.id===j.id&&q.gid===j.gid);if(w){w.n+=j.n;return w}}
+ else{if(queue.some(q=>q.id===j.id&&rank(q)&&rank(q)<=R))return null;queue=queue.filter(q=>q.id!==j.id||!rank(q));if(queue.filter(q=>rank(q)===R).length>=(R===3?40:20))return null}   // one person never waits twice for the same kind of sheet
+ let i=queue.findIndex(q=>rank(q)>R);if(i<0)i=queue.length;queue.splice(i,0,j);return j};
 const say=()=>{};
 const ez=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 // one tick = 1/60 s; the head follows the exact Blender run, frame by frame
 const tick=()=>{
  time++;
- let nx=-1;if(ph==='idle'&&queue.length&&!(sheets.length&&sheets[sheets.length-1].free<26))nx=queue.findIndex(q=>q.ready);
- if(nx>=0){const j=queue.splice(nx,1)[0],k=kind(j);act.pg=art(k,j.name,j.pic,j.gift,j.n,j.hi);act.k=k;j.done=true;act.full=act.pg.h+LEAD+TAIL;act.row=LEAD;ph='print';say();pass()}
- const sp=busy()>2?2:1;
+ let nx=-1;if(ph==='idle'&&queue.length&&!(sheets.length&&sheets[sheets.length-1].free<26)){nx=queue.findIndex(q=>q.ready);if(nx>0&&!rank(queue[0])&&time-queue[0].t0<360)nx=-1}   // a gift whose picture is still coming keeps its turn
+ if(nx>=0){const j=queue.splice(nx,1)[0],k=kind(j);act.pg=art(k,j.name,j.pic,j.gift,j.n,j.say);act.k=k;j.done=true;did.push([j.why||(j.n?'gift':'follow'),j.name]);if(did.length>200)did.shift();act.full=act.pg.h+LEAD+TAIL;act.row=LEAD;ph='print';say();pass()}
+ const sp=fast()?2:1;
  for(let z=0;z<sp;z++){
   if(ph==='print'){
    if(f<NF-1)f++;
@@ -161,7 +163,7 @@ const size=()=>{const w=$('st').clientWidth,h=$('st').clientHeight,z=Math.max(w/
 let last=0,acc=0,hold=false;
 const moving=()=>ph!=='idle'||sheets.some(s=>s.free<90);
 const loop=n=>{requestAnimationFrame(loop);if(hold||document.hidden){last=n;return}const d=Math.min(.1,(n-last)/1e3||0);last=n;acc+=d*60;let k=Math.min(6,Math.floor(acc+.02));acc-=k;const was=moving();while(k-->0)tick();if(moving()||was)dirty=Math.max(dirty,1);if(half&&(odd^=1))return;if(dirty>0){dirty--;draw()}};
-window.printer={add,wake,half:v=>{half=v},redraw:()=>{dirty=2},pic:n=>I[n],waiting:()=>queue.length,clear:()=>{queue=[]},state:()=>({ph,f,q:queue.map(q=>[q.name,q.n||0,!!q.ready]),sheets:sheets.map(s=>s.k),act:act&&act.k,ready,sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused]}),_:{tick,draw,hold:v=>{hold=v}}};
+window.printer={add,wake,half:v=>{half=v},redraw:()=>{dirty=2},pic:n=>I[n],waiting:()=>queue.length,idle:()=>ph==='idle'&&!queue.length,clear:()=>{queue=[]},state:()=>({ph,f,q:queue.map(q=>[q.name,q.n||0,!!q.ready]),sheets:sheets.map(s=>s.k),act:act&&act.k,ready,did:[...did],sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused]}),_:{tick,draw,hold:v=>{hold=v}}};
 Promise.all([...names.map(load),document.fonts.load('800 80px Print','أبو'),document.fonts.load('800 80px Print','Sara')]).then(()=>{
  for(const[k,n,o]of[['plate','marble.jpg',{}],['mask','mask.png',{}],['L','L.webp',{}],['G','G.webp',{}],['lut','lut.png',{}],['fib','fib.webp',{rep:1,mip:1}],['figo','figo.webp',{rep:1,mip:1}],['heads','heads.webp',{pre:1}],['shad','shad.webp',{}]])T[k]=tex(I[n],o);
  scr=tex(sc);const b=document.createElement('canvas');b.width=b.height=2;const x=b.getContext('2d');x.fillRect(0,0,2,2);const z=tex(b);blank={a:z,g:z};act=fresh();size();new ResizeObserver(size).observe($('st'));ready=true;document.fonts.ready.then(()=>{pct=-1;dirty=2});document.fonts.addEventListener?.('loadingdone',()=>{pct=-1;dirty=2});
