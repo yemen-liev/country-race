@@ -84,6 +84,8 @@ const off=()=>calm?0:t*3;
 
 // gifts pass behind the horse and its flag, and vanish at its back
 function flying(i){for(const q of gifts){if(q.i!==i)continue;const u=(t-q.t0)/FLY;if(u<=0||u>=1)continue;let x1=Math.max(130,Math.min(1150,540+h[q.i].x*HP-29));if(q.lx&&x1<q.lx-250)x1=q.lx;q.lx=x1;const x=40+(x1-40)*(1-Math.pow(1-u,2.1)),z=(q.p?80:102)*(.34+.30*ez(u/.18)-.16*ez((u-.86)/.14)),y=M.lane[q.i]-TOP-4;g.globalAlpha=ez(u/.12)*(1-.9*ez((u-.88)/.12));g.drawImage(I.ring,x-z/2,y-z/2,z,z);g.drawImage(q.p&&q.k%5===0?q.p.im||I.big:I['k'+q.i],x-z*.27,y-z*.27,z*.54,z*.54)}g.globalAlpha=1}
+// the flag stands by its gift, where the race starts; only the horse runs
+function flag(i,fy){const w=M.f[0]*Z,hh=M.f[1]*Z,x=540+base[i]*HP-146*Z;g.globalAlpha=1;g.drawImage(I.flags,((t*30+i*5|0)%24)*M.f[0],i*M.f[1],M.f[0],M.f[1],x,fy-80*Z+Math.sin(t*9+i),w,hh)}
 function draw(){
  const k=cv.width/W;g.setTransform(k,0,0,k,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
  const O=off(),gx=O*100%1600;{const y=-140-TOP;g.drawImage(I.ground,-gx,y);if(gx>520)g.drawImage(I.ground,1600-gx,y)}
@@ -91,7 +93,7 @@ function draw(){
  for(let i=0;i<10;i++){
   const o=h[i],cx=540+o.x*HP,fy=M.foot[i]-TOP-5,ly=M.lane[i]-TOP,vis=cx>-300&&cx<1400;
   for(const b of bands)if(b.i===i){const a=t-b.t,x=540+b.x*HP-120+a*1050,w=Math.min(430,1012-x);if(w>4){g.globalAlpha=.85*ez(a/.12)*(1-ez((a-.6)/.4));g.drawImage(I.band,0,0,w,108,x,ly-54,w,108)}}
-  g.globalAlpha=1;if(!vis){flying(i);continue}
+  g.globalAlpha=1;if(!vis){flag(i,fy);flying(i);continue}
   const fr=Math.round(o.ph*2)%48;
   g.save();g.translate(cx,fy);g.scale(Z,Z);g.translate(-cx,-fy);   // horse, flag, trail and dust share one size
   cell(I.sh,fr,6,M.s[0],M.s[1],cx+M.s[2],fy+M.s[3]);
@@ -102,10 +104,9 @@ function draw(){
   if(o.bo>.02){g.globalAlpha=Math.min(1,1.1*o.bo);cell(tr,tf,6,T[0],T[1],cx-18-.833*399,ty-65,399,130)}
   for(const b of bursts)if(b.i===i){g.globalAlpha=.95;cell(I.burst,Math.min(29,(t-b.t)*60|0),6,210,105,cx-26-210,fy-99,300,150)}
   g.globalCompositeOperation='source-over';g.globalAlpha=1;
-  g.restore();flying(i);g.save();g.translate(cx,fy);g.scale(Z,Z);g.translate(-cx,-fy);
+  g.restore();flag(i,fy);flying(i);g.save();g.translate(cx,fy);g.scale(Z,Z);g.translate(-cx,-fy);
   const m=M.h[i];cell(I['h'+i],fr,8,m[0],m[1],cx+m[2],fy+m[3]);
   if(o.fl>.02){const f=white(i,fr,m);g.globalAlpha=.34*ez(o.fl);g.drawImage(f,0,0,m[0],m[1],cx+m[2],fy+m[3],m[0],m[1]);g.globalAlpha=1}
-  g.drawImage(I.flags,((t*30+i*5|0)%24)*M.f[0],i*M.f[1],M.f[0],M.f[1],cx-146,fy-80+1.5*Math.sin(t*9+i),M.f[0],M.f[1]);
   g.restore();
  }
  g.globalAlpha=1;
