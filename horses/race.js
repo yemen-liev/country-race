@@ -19,7 +19,7 @@ const load=n=>new Promise((ok,no)=>{const m=new Image,f=n.includes('.')?n:n+'.we
 let ac=null,out=null;const buf={},pend={};
 let tune=null,stuck=0;
 const build=()=>{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=5;out.connect(ac.destination);ac.onstatechange=()=>{if(ac.state==='running')stuck=0};for(const i in S)getBuf(i).catch(()=>{})};
-function wake(){try{if(!tune){tune=new Audio('a/quiet.mp3');tune.loop=true;tune.setAttribute('playsinline','')}if(tune.paused)tune.play().catch(()=>{});
+function wake(){try{if(!tune){tune=new Audio('a/song.mp3');tune.loop=true;tune.preload='auto';tune.onended=()=>tune.play().catch(()=>{});tune.setAttribute('playsinline','')}if(tune.paused)tune.play().catch(()=>{});
  if(!ac)build();if(ac.state!=='running'){if(++stuck>3){stuck=0;const o=ac;build();o.close().catch(()=>{})}ac.resume().catch(()=>{})}}catch(e){}}
 setInterval(()=>{if(document.hidden||!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});if(tune&&tune.paused)tune.play().catch(()=>{})},1500);
 function getBuf(i){if(buf[i])return Promise.resolve(buf[i]);return pend[i]??=fetch('a/s'+i+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>buf[i]=b).catch(e=>{delete pend[i];throw e})}
