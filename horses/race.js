@@ -134,7 +134,7 @@ let acc=0;
 function loop(n){requestAnimationFrame(loop);const d=Math.min(.1,(n-last)/1000||0);last=n;if(window.__hold||document.hidden)return;acc+=d;if(half&&acc<1/33)return;const a=acc;acc=0;for(let k=Math.max(1,Math.ceil(a/.034)),i=0;i<k;i++)step(a/k);draw()}
 window.race={C:C.map(c=>c[0]),send,wake,half:v=>{half=v},reset,back,keep:f=>{extra=f},
  coin:(i,n)=>{if(ready){add(i,n);h[i].p=Math.min(1,h[i].p+.3)}},setPic:(i,m)=>{I['k'+i]=m},pic:n=>I[n],
- last:()=>{let b=0;h.forEach((o,i)=>{const q=h[b],c=o.win*GOAL+o.n-(q.win*GOAL+q.n);if(c<0)b=i});return b},
+ last:()=>{const v=h.map(o=>o.win*GOAL+o.n),m=Math.min(...v),L=v.flatMap((x,i)=>x===m?[i]:[]);return L[Math.random()*L.length|0]},   // equal countries take turns, not always the first lane
  busy:()=>gifts.length+pours.reduce((a,p)=>a+p.left,0),
  state:()=>({ready,t:+t.toFixed(1),n:h.map(o=>o.n),win:h.map(o=>o.win),x:h.map(o=>+o.x.toFixed(2)),gifts:gifts.length,pours:pours.length,top3,H,TOP,sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused]}),_:{step,draw}};
 board();size();
