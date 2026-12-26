@@ -65,6 +65,7 @@ const load=n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{I[n]=i;$('pc
 /* ---- the page of each supporter ---- */
 const letter=name=>{const c=document.createElement('canvas');c.width=c.height=480;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,480);g.addColorStop(0,'#1d6a4c');g.addColorStop(1,'#0c3a29');x.fillStyle=g;x.fillRect(0,0,480,480);x.fillStyle='#ecd9a8';x.textAlign='center';x.textBaseline='middle';x.font='800 270px Print,Tahoma,sans-serif';x.fillText([...name][0]||'',240,250);return c};
 const box=()=>{const c=document.createElement('canvas');c.width=c.height=200;const x=c.getContext('2d');x.fillStyle='#b3261e';x.fillRect(28,88,144,96);x.fillRect(16,58,168,36);x.fillStyle='#e2b04c';x.fillRect(86,58,28,126);x.lineWidth=13;x.strokeStyle='#e2b04c';x.beginPath();x.ellipse(70,38,28,16,.5,0,7);x.stroke();x.beginPath();x.ellipse(130,38,28,16,-.5,0,7);x.stroke();return c};
+const own=j=>{const H=Math.round(j.h*1024/3),mk=()=>{const c=document.createElement('canvas');c.width=1024;c.height=H;return c},c=mk(),x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#f7f4ec';x.fillRect(0,0,1024,H);j.paint(x,1024,H);const g=mk(),y=g.getContext('2d');y.fillStyle='#000';y.fillRect(0,0,1024,H);if(j.shine)j.shine(y,1024,H);return{h:j.h,a:tex(c,{mip:1}),g:tex(g,{mip:1})}};
 const art=(k,name,pic,gift,n,hi)=>{pic=pic||letter(name);if(k&&!gift)gift=box();const f=D.fr[k],s=1024/1800,h=Math.round(f.h*600*s),mk=()=>{const c=document.createElement('canvas');c.width=1024;c.height=h;return c};
  const c=mk(),x=c.getContext('2d');x.fillStyle='#f7f4ec';x.fillRect(0,0,1024,h);const[px,py,r]=f.pic.map(v=>v*s);x.save();x.beginPath();x.arc(px,py,r,0,7);x.clip();const z=Math.max(2*r/pic.width,2*r/pic.height);x.imageSmoothingQuality='high';x.drawImage(pic,px-pic.width*z/2,py-pic.height*z/2,pic.width*z,pic.height*z);x.restore();
  if(f.gold){const m=mk(),y=m.getContext('2d');y.drawImage(I['fr2.webp'],0,0,1024,h);y.globalCompositeOperation='source-in';y.fillStyle='#b98a35';y.fillRect(0,0,1024,h);x.drawImage(m,0,0)}else x.drawImage(I['fr'+k+'.webp'],0,0,1024,h);
@@ -108,7 +109,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),calmT=[1,0,0,0],calmC=[0,0,0,0];
 const gn=[0,0,0],fresh=()=>({e:YE,len:6,pg:null,row:0,cu:0,bl:0,gp:0,ct:[0,0,0,0],tr:calmT,k1:rnd(.75,1.25),k2:rnd(-1,1),rot:rnd(.45,1.5)*(Math.random()<.5?-1:1)*Math.PI/180,dx:rnd(-.05,.05),dy:rnd(.09,.17),rest:rnd(.05,.095)});
 const kind=j=>j.n?j.n*j.coins>50?2:1:0;
 // order on paper: gifts before everyone, then follows, 50 likes, first comments, people who just came in, and last the sheets that only keep the machine busy
-const RANK={like:2,chat:3,hi:4,idle:5},rank=j=>j.n?0:RANK[j.why]||1,busy=()=>queue.filter(q=>rank(q)<4).length;
+const RANK={like:2,chat:3,event:3,big:2,show:4,hi:4,idle:5},rank=j=>j.n?0:RANK[j.why]||1,busy=()=>queue.filter(q=>rank(q)<4).length;let tips=[],tipN=0;
 const add=j=>{j.t0=time;const R=rank(j);if(!R){const w=queue.find(q=>q.n&&q.id===j.id&&q.gid===j.gid);if(w){w.n+=j.n;return w}}
  else{if(queue.some(q=>q.id===j.id&&rank(q)&&rank(q)<=R))return null;queue=queue.filter(q=>q.id!==j.id||!rank(q));if(queue.filter(q=>rank(q)===R).length>=(R===3?40:20))return null}   // one person never waits twice for the same kind of sheet
  let i=queue.findIndex(q=>rank(q)>R);if(i<0)i=queue.length;queue.splice(i,0,j);return j};
@@ -118,7 +119,7 @@ const ez=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const tick=()=>{
  time++;
  let nx=-1;if(ph==='idle'&&queue.length&&!(sheets.length&&sheets[sheets.length-1].free<26)){nx=queue.findIndex(q=>q.ready);if(nx>0&&!rank(queue[0])&&time-queue[0].t0<360)nx=-1}   // a gift whose picture is still coming keeps its turn
- if(nx>=0){const j=queue.splice(nx,1)[0],k=kind(j);act.pg=art(k,j.name,j.pic,j.gift,j.n,j.say);act.k=k;j.done=true;did.push([j.why||(j.n?'gift':'follow'),j.name]);if(did.length>200)did.shift();act.full=act.pg.h+LEAD+TAIL;act.row=LEAD;ph='print';say();pass()}
+ if(nx>=0){const j=queue.splice(nx,1)[0],k=kind(j);act.pg=j.paint?own(j):art(k,j.name,j.pic,j.gift,j.n,j.say);act.k=k;j.done=true;did.push([j.why||(j.n?'gift':'follow'),j.name]);if(did.length>200)did.shift();act.full=act.pg.h+LEAD+TAIL;act.row=LEAD;ph='print';say();pass()}
  const sp=fast()?2:1;
  for(let z=0;z<sp;z++){
   if(ph==='print'){
@@ -141,7 +142,7 @@ const tick=()=>{
 const hf=()=>dir>0?f:NF-1-f;
 /* ---- status screen ---- */
 const sc=document.createElement('canvas');sc.width=640;sc.height=200;const sx=sc.getContext('2d');
-const screen=()=>{const p=ph==='cut'?100:ph==='print'?Math.min(100,Math.round((act.row-LEAD+BAND*f/(NF-1))/act.pg.h*100)):-2;if(p===pct)return;pct=p;sx.fillStyle='#000';sx.fillRect(0,0,640,200);sx.direction='rtl';sx.textAlign=p<0?'center':'right';sx.font='800 66px Print,Cairo,Tahoma,sans-serif';sx.fillStyle='#ffcf7a';sx.fillText(p<0?'جاهز للطباعة':'يطبع الآن',p<0?320:596,p<0?118:76);
+const screen=()=>{const p=ph==='cut'?100:ph==='print'?Math.min(100,Math.round((act.row-LEAD+BAND*f/(NF-1))/act.pg.h*100)):-2;const tip=p<0&&tips.length?tips[(time/210|0)%tips.length]:'',key=p<0?p+tip:p;if(key===pct)return;pct=key;sx.fillStyle='#000';sx.fillRect(0,0,640,200);sx.direction='rtl';sx.textAlign=p<0?'center':'right';sx.font='800 66px Print,Cairo,Tahoma,sans-serif';sx.fillStyle='#ffcf7a';if(p<0){let q=88;do sx.font=`800 ${q}px Print,Cairo,Tahoma,sans-serif`;while(sx.measureText(tip||'جاهز للطباعة').width>600&&(q-=3)>30);sx.fillText(tip||'جاهز للطباعة',320,128)}else sx.fillText('يطبع الآن',596,76);
  if(p>=0){sx.direction='ltr';sx.textAlign='left';sx.fillStyle='#fff';sx.font='800 58px Print,Cairo,Tahoma,sans-serif';sx.fillText(p+'%',44,74);sx.beginPath();sx.fillStyle='#3a2c14';sx.roundRect(44,128,552,18,9);sx.fill();sx.beginPath();sx.fillStyle='#ffb545';const w=Math.max(18,552*p/100);sx.roundRect(596-w,128,w,18,9);sx.fill()}
  gl.bindTexture(gl.TEXTURE_2D,scr);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sc)};
 /* ---- drawing ---- */
@@ -162,8 +163,8 @@ let dirty=2,half=false,odd=0,ready=false;
 const size=()=>{const w=$('st').clientWidth,h=$('st').clientHeight,z=Math.max(w/W,h/FULL),d=Math.min(devicePixelRatio||1,3),px=Math.min(1080,Math.round(W*z*d));if(cv.width!==px){cv.width=px;cv.height=Math.round(px*FULL/W)}cv.style.width=W*z+'px';cv.style.height=FULL*z+'px';cv.style.left=(w-W*z)/2+'px';cv.style.top=(h-FULL*z)*.4+'px';dirty=2};
 let last=0,acc=0,hold=false;
 const moving=()=>ph!=='idle'||sheets.some(s=>s.free<90);
-const loop=n=>{requestAnimationFrame(loop);if(hold||document.hidden){last=n;return}const d=Math.min(.1,(n-last)/1e3||0);last=n;acc+=d*60;let k=Math.min(6,Math.floor(acc+.02));acc-=k;const was=moving();while(k-->0)tick();if(moving()||was)dirty=Math.max(dirty,1);if(half&&(odd^=1))return;if(dirty>0){dirty--;draw()}};
-window.printer={add,wake,half:v=>{half=v},redraw:()=>{dirty=2},pic:n=>I[n],waiting:()=>queue.length,idle:()=>ph==='idle'&&!queue.length,clear:()=>{queue=[]},state:()=>({ph,f,q:queue.map(q=>[q.name,q.n||0,!!q.ready]),sheets:sheets.map(s=>s.k),act:act&&act.k,ready,did:[...did],sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused]}),_:{tick,draw,hold:v=>{hold=v}}};
+const loop=n=>{requestAnimationFrame(loop);if(hold||document.hidden){last=n;return}const d=Math.min(.1,(n-last)/1e3||0);last=n;acc+=d*60;let k=Math.min(6,Math.floor(acc+.02));acc-=k;const was=moving();while(k-->0)tick();if(tips.length&&(time/210|0)!==tipN){tipN=time/210|0;dirty=2}if(moving()||was)dirty=Math.max(dirty,1);if(half&&(odd^=1))return;if(dirty>0){dirty--;draw()}};
+window.printer={add,wake,half:v=>{half=v},redraw:()=>{dirty=2},pic:n=>I[n],waiting:()=>queue.length,idle:()=>ph==='idle'&&!queue.length,letter,tips:l=>{tips=l},clear:()=>{queue=[]},state:()=>({ph,f,q:queue.map(q=>[q.name,q.n||0,!!q.ready]),sheets:sheets.map(s=>s.k),act:act&&act.k,ready,did:[...did],sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused]}),_:{tick,draw,hold:v=>{hold=v}}};
 Promise.all([...names.map(load),document.fonts.load('800 80px Print','أبو'),document.fonts.load('800 80px Print','Sara')]).then(()=>{
  for(const[k,n,o]of[['plate','marble.jpg',{}],['mask','mask.png',{}],['L','L.webp',{}],['G','G.webp',{}],['lut','lut.png',{}],['fib','fib.webp',{rep:1,mip:1}],['figo','figo.webp',{rep:1,mip:1}],['heads','heads.webp',{pre:1}],['shad','shad.webp',{}]])T[k]=tex(I[n],o);
  scr=tex(sc);const b=document.createElement('canvas');b.width=b.height=2;const x=b.getContext('2d');x.fillRect(0,0,2,2);const z=tex(b);blank={a:z,g:z};act=fresh();size();new ResizeObserver(size).observe($('st'));ready=true;document.fonts.ready.then(()=>{pct=-1;dirty=2});document.fonts.addEventListener?.('loadingdone',()=>{pct=-1;dirty=2});
