@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>سباق الخيول</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="سباق الخيول"><meta name="theme-color" content="#4a6b1c"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:Cairo;src:url(a/cairo-arabic-900-normal.woff2);font-weight:900;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Cairo;src:url(a/cairo-latin-900-normal.woff2);font-weight:900;unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:dark;--h:100%}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;background:#4a6b1c;color:#f5ecd8;font:900 16px/1.6 Cairo,Tahoma,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;position:fixed;inset:0;width:100%}
+#st{position:absolute;top:0;left:50%;margin-left:calc(min(100%,var(--w))/-2);--w:calc(100vh*.62);width:min(100%,var(--w));height:100%;overflow:hidden;touch-action:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#4a6b1c}#msg[hidden]{display:none}
+#ph{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));background:#1d2c0bf0}#ph[hidden]{display:none}
+#ph form{width:min(100%,380px);display:grid;gap:8px}#ph h1{font-size:30px;line-height:1.3;text-align:center;color:#e2b04c;margin-bottom:6px}#ph label{margin-top:8px}
+#ph input{font:500 17px/1.4 ui-monospace,Menlo,monospace;width:100%;padding:12px 14px;border-radius:12px;border:1px solid #6d8f3a;background:#2a3d12;color:#fff;-webkit-user-select:text;user-select:text}
+#ph small,#phL{font-size:14px;color:#cbd8b4}#phM{font-size:15px}#phM.er{color:#ffc24a}
+#ph button{font:inherit;font-size:18px;border:0;border-radius:12px;padding:12px;margin-top:6px;cursor:pointer;touch-action:manipulation}#ph .go{background:#e2b04c;color:#241804}#ph .tr{background:#3f5c1a;color:inherit;font-size:16px}#ph button:active{transform:scale(.98)}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+fieldset{border:0;padding:0;display:contents}fieldset:disabled button{opacity:.5}
+#phL{display:grid;gap:3px}#phL:empty{display:none}#phL b{color:#f5ecd8;margin-top:8px}#phL span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#phP{position:fixed;left:50%;bottom:max(40px,calc(env(safe-area-inset-bottom) + 14px));transform:translate(-50%,300%);z-index:4;padding:5px 16px;border-radius:99px;background:#1d2c0be6;font-size:14px;white-space:nowrap;opacity:0;transition:transform .3s,opacity .3s;pointer-events:none}#phP.on{transform:translate(-50%,0);opacity:1}
+#phD{position:fixed;left:8px;bottom:max(8px,env(safe-area-inset-bottom));width:7px;height:7px;border-radius:50%;z-index:3;pointer-events:none}#phD.ok{background:#2fc67a}#phD.w{background:#ffb020}#phD.b{background:#ff5364}
+html.sa,html.sa body{position:static;height:var(--h)}html.sa #st{position:absolute;inset:0 0 auto;margin:0;width:100%;height:var(--h);will-change:transform}html.sa #ph{position:absolute;inset:0 0 auto;height:var(--h);will-change:transform}html.sa #phP,html.sa #phD{position:absolute;bottom:auto}html.sa #phP{top:calc(var(--h) - 92px)}html.sa #phD{top:calc(var(--h) - 34px);transform:translateZ(0)}
+</style></head><body>
+<div id="st"><canvas id="c" role="img" aria-label="سباق خيول بعشر دول، كل دولة لها هدية"></canvas><div id="msg" role="status">جاري تجهيز الخيول <span id="pc"></span></div></div>
+<div id="ph"><form autocomplete="off"><h1>سباق الخيول</h1>
+<label for="phU">حسابك في تيك توك</label><input id="phU" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40">
+<label for="phK">مفتاح الربط</label><input id="phK" type="password" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="200" placeholder="الصق المفتاح هنا"><small>نفس مفتاح لعبة الطيارات. ينحفظ في هذا الجوال بس، وما يطلع في البث.</small>
+<p id="phM" role="status"></p><fieldset id="phF" disabled><button class="go">ابدأ</button><button type="button" class="tr" id="phT">جرّب بدون بث</button></fieldset><div id="phL"></div></form></div>
+<div id="phP" role="status"></div><i id="phD"></i>
+<script src="live.js?v=1"></script><script src="race.js?v=1"></script>
+</body></html>
