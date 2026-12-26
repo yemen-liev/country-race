@@ -80,12 +80,12 @@ const art=(k,name,pic,gift,n,hi)=>{pic=pic||letter(name);if(k&&!gift)gift=box();
 const SETS=[{k:'w'}],CUTS=[['شفرة',['c0','c1','c2']]];
 const SN=['d0','d1',...CUTS.flatMap(c=>c[1]),...SETS.flatMap(s=>s.k==='w'?['w0','w1','v0','v1','f0','f1','f2','f3','f4','load']:s.loop?[s.k+'_l',s.k+'_e']:[...Array(s.w).keys()].map(i=>s.k+'_w'+i).concat([...Array(s.f).keys()].map(i=>s.k+'_f'+i),s.k+'_e'))],raw={},buf={};let ac=null,bus,nS=0;
 for(const n of SN)raw[n]=fetch('a/s/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>null);
-// iPhone stops a page's sound whenever another app takes over; a looping media track keeps the page an audio player, and every touch brings the sound back
+// iPhone stops a page's sound whenever another app takes over; the looping music keeps the page an audio player, and every touch brings the sound back
 let tune=null,tuneG=null,stuck=0;
 const build=()=>{ac=new(window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.gain.value=.45;const c=ac.createDynamicsCompressor();c.threshold.value=-13;c.knee.value=10;c.ratio.value=4;c.attack.value=.004;c.release.value=.16;bus.connect(c);c.connect(ac.destination);
  ac.onstatechange=()=>{if(ac.state==='running')stuck=0};
  for(const n of SN)if(!buf[n])raw[n].then(b=>b&&ac.decodeAudioData(b.slice(0),d=>{buf[n]=d},()=>{}))};
-const wake=()=>{try{if(!tune){tune=new Audio('a/s/quiet.mp3');tune.loop=true;tune.setAttribute('playsinline','')}if(tune.paused)tune.play().catch(()=>{});
+const wake=()=>{try{if(!tune){tune=new Audio('a/s/song.m4a');tune.loop=true;tune.preload='auto';tune.onended=()=>tune.play().catch(()=>{});tune.setAttribute('playsinline','')}if(tune.paused)tune.play().catch(()=>{});
  if(!ac)build();if(ac.state!=='running'){if(++stuck>3){stuck=0;const o=ac;halt();build();o.close().catch(()=>{})}ac.resume().catch(()=>{})}}catch(e){}};
 setInterval(()=>{if(document.hidden||!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});if(tune&&tune.paused)tune.play().catch(()=>{})},1500);
 const play=(n,g=1,p0=0,p1=p0,dur=0)=>{window.__log&&window.__log.push([time,n]);if(!ac||ac.state!=='running'||!buf[n]||document.hidden)return;const t=ac.currentTime,s=ac.createBufferSource(),v=ac.createGain(),L=dur||buf[n].duration;s.buffer=buf[n];s.playbackRate.value=.985+Math.random()*.03;v.gain.setValueAtTime(g*(.94+Math.random()*.12),t);
