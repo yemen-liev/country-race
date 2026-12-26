@@ -60,6 +60,8 @@ $('#phT').onclick=()=>{stop();mark('');pill.classList.remove('on');box.hidden=tr
 /* ضغطة مطولة على الشاشة ترجع الإعدادات */
 let hold=0,at=null;const up=()=>{clearTimeout(hold);at=null},ask=()=>{at=null;if(box.hidden)menu(run?'الماكينة شغالة وراك. اضغط ابدأ عشان ترجع لها.':'')};
 addEventListener('pointerdown',e=>{if(!box.hidden)return;sound();clearTimeout(hold);at=[e.clientX,e.clientY];hold=setTimeout(ask,1400)});addEventListener('pointermove',e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>24)up()});addEventListener('pointerup',up);addEventListener('pointercancel',up);
+/* الآيفون ما يقبل تشغيل الصوت إلا مع رفع الإصبع */
+for(const t of['touchend','click','keydown'])addEventListener(t,()=>{if(run||demo)sound()},{passive:true,capture:true});
 addEventListener('contextmenu',e=>{if(!box.contains(e.target))e.preventDefault()});
 /* من الشاشة الرئيسية: الآيفون يعطي ارتفاع ناقص، ناخذ ارتفاع الشاشة كامل */
 const root=document.documentElement,fit=()=>{if(/^INPUT$/.test(document.activeElement?.tagName||''))return;const on=navigator.standalone===true&&innerWidth<screen.height&&!matchMedia('(orientation:landscape)').matches;root.classList.toggle('sa',on);root.style.setProperty('--h',on?Math.max(screen.width,screen.height)+'px':'100%')};

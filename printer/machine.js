@@ -80,10 +80,14 @@ const art=(k,name,pic,gift,n,hi)=>{pic=pic||letter(name);if(k&&!gift)gift=box();
 const SETS=[{k:'w'}],CUTS=[['شفرة',['c0','c1','c2']]];
 const SN=['d0','d1',...CUTS.flatMap(c=>c[1]),...SETS.flatMap(s=>s.k==='w'?['w0','w1','v0','v1','f0','f1','f2','f3','f4','load']:s.loop?[s.k+'_l',s.k+'_e']:[...Array(s.w).keys()].map(i=>s.k+'_w'+i).concat([...Array(s.f).keys()].map(i=>s.k+'_f'+i),s.k+'_e'))],raw={},buf={};let ac=null,bus,nS=0;
 for(const n of SN)raw[n]=fetch('a/s/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>null);
-const wake=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  bus=ac.createGain();bus.gain.value=2.3;const c=ac.createDynamicsCompressor();c.threshold.value=-13;c.knee.value=10;c.ratio.value=4;c.attack.value=.004;c.release.value=.16;bus.connect(c);c.connect(ac.destination);
-  for(const n of SN)raw[n].then(b=>b&&ac.decodeAudioData(b,d=>{buf[n]=d},()=>{}))}
- if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}};
+// iPhone stops a page's sound whenever another app takes over; a looping media track keeps the page an audio player, and every touch brings the sound back
+let tune=null,tuneG=null,stuck=0;
+const build=()=>{ac=new(window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.gain.value=2.3;const c=ac.createDynamicsCompressor();c.threshold.value=-13;c.knee.value=10;c.ratio.value=4;c.attack.value=.004;c.release.value=.16;bus.connect(c);c.connect(ac.destination);
+ ac.onstatechange=()=>{if(ac.state==='running')stuck=0};
+ for(const n of SN)if(!buf[n])raw[n].then(b=>b&&ac.decodeAudioData(b.slice(0),d=>{buf[n]=d},()=>{}))};
+const wake=()=>{try{if(!tune){tune=new Audio('a/s/quiet.mp3');tune.loop=true;tune.setAttribute('playsinline','')}if(tune.paused)tune.play().catch(()=>{});
+ if(!ac)build();if(ac.state!=='running'){if(++stuck>3){stuck=0;const o=ac;halt();build();o.close().catch(()=>{})}ac.resume().catch(()=>{})}}catch(e){}};
+setInterval(()=>{if(document.hidden||!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});if(tune&&tune.paused)tune.play().catch(()=>{})},1500);
 const play=(n,g=1,p0=0,p1=p0,dur=0)=>{window.__log&&window.__log.push([time,n]);if(!ac||ac.state!=='running'||!buf[n]||document.hidden)return;const t=ac.currentTime,s=ac.createBufferSource(),v=ac.createGain(),L=dur||buf[n].duration;s.buffer=buf[n];s.playbackRate.value=.985+Math.random()*.03;v.gain.setValueAtTime(g*(.94+Math.random()*.12),t);
  if(dur){v.gain.setValueAtTime(g,t+dur*.8);v.gain.linearRampToValueAtTime(0,t+dur)}let o=v;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.setValueAtTime(p0,t);o.pan.linearRampToValueAtTime(p1,t+L);v.connect(o)}s.connect(v);o.connect(bus);s.start(t);if(dur)s.stop(t+dur+.02)};
 const pick=(p,n)=>p+Math.floor(Math.random()*n);
@@ -157,7 +161,7 @@ const size=()=>{const w=$('st').clientWidth,h=$('st').clientHeight,z=Math.max(w/
 let last=0,acc=0,hold=false;
 const moving=()=>ph!=='idle'||sheets.some(s=>s.free<90);
 const loop=n=>{requestAnimationFrame(loop);if(hold||document.hidden){last=n;return}const d=Math.min(.1,(n-last)/1e3||0);last=n;acc+=d*60;let k=Math.min(6,Math.floor(acc+.02));acc-=k;const was=moving();while(k-->0)tick();if(moving()||was)dirty=Math.max(dirty,1);if(half&&(odd^=1))return;if(dirty>0){dirty--;draw()}};
-window.printer={add,wake,half:v=>{half=v},redraw:()=>{dirty=2},pic:n=>I[n],waiting:()=>queue.length,clear:()=>{queue=[]},state:()=>({ph,f,q:queue.map(q=>[q.name,q.n||0,!!q.ready]),sheets:sheets.map(s=>s.k),act:act&&act.k,ready,sound:[ac&&ac.state,Object.keys(buf).length]}),_:{tick,draw,hold:v=>{hold=v}}};
+window.printer={add,wake,half:v=>{half=v},redraw:()=>{dirty=2},pic:n=>I[n],waiting:()=>queue.length,clear:()=>{queue=[]},state:()=>({ph,f,q:queue.map(q=>[q.name,q.n||0,!!q.ready]),sheets:sheets.map(s=>s.k),act:act&&act.k,ready,sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused]}),_:{tick,draw,hold:v=>{hold=v}}};
 Promise.all([...names.map(load),document.fonts.load('800 80px Print','أبو'),document.fonts.load('800 80px Print','Sara')]).then(()=>{
  for(const[k,n,o]of[['plate','marble.jpg',{}],['mask','mask.png',{}],['L','L.webp',{}],['G','G.webp',{}],['lut','lut.png',{}],['fib','fib.webp',{rep:1,mip:1}],['figo','figo.webp',{rep:1,mip:1}],['heads','heads.webp',{pre:1}],['shad','shad.webp',{}]])T[k]=tex(I[n],o);
  scr=tex(sc);const b=document.createElement('canvas');b.width=b.height=2;const x=b.getContext('2d');x.fillRect(0,0,2,2);const z=tex(b);blank={a:z,g:z};act=fresh();size();new ResizeObserver(size).observe($('st'));ready=true;document.fonts.ready.then(()=>{pct=-1;dirty=2});document.fonts.addEventListener?.('loadingdone',()=>{pct=-1;dirty=2});
