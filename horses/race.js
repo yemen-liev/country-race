@@ -18,8 +18,15 @@ const load=n=>new Promise((ok,no)=>{const m=new Image,f=n.includes('.')?n:n+'.we
 /* sound */
 let ac=null,out=null;const buf={},pend={};
 let tune=null,stuck=0;
+// the leading country's own song plays until another one passes it; a country without a song leaves the race music on
+const SONG={0:['m-sa','m-sa2'],1:['m-ye'],2:['m-eg'],3:['m-ps'],4:['m-jo'],5:['m-qa']},near_={};let cur=-1,part=0,swap=0;
+const lead=()=>{const i=top3[0];return h[i].win>0&&SONG[i]?i:-1};
+function put(){const f=cur<0?'song':SONG[cur][part];tune.loop=cur<0||SONG[cur].length<2;tune.src=near_[f]||'a/'+f+'.mp3';tune.play().catch(()=>{})}
+function music(){if(!tune)return;const w=lead(),n=performance.now();if(w!==cur&&n-swap>4000){cur=w;part=0;swap=n;put()}}
+setInterval(music,500);
+async function stock(){for(const f of['song',...Object.values(SONG).flat()])try{const r=await fetch('a/'+f+'.mp3');if(r.ok)near_[f]=URL.createObjectURL(await r.blob())}catch(e){}}   // kept in the phone, so a change of song starts at once
 const build=()=>{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=5;out.connect(ac.destination);ac.onstatechange=()=>{if(ac.state==='running')stuck=0};for(const i in S)getBuf(i).catch(()=>{})};
-function wake(){try{if(!tune){tune=new Audio('a/song.mp3');tune.loop=true;tune.preload='auto';tune.onended=()=>tune.play().catch(()=>{});tune.setAttribute('playsinline','')}if(tune.paused)tune.play().catch(()=>{});
+function wake(){try{if(!tune){tune=new Audio;tune.preload='auto';tune.setAttribute('playsinline','');tune.onended=()=>{if(cur>=0)part=(part+1)%SONG[cur].length;put()};cur=lead();put();stock()}if(tune.paused)tune.play().catch(()=>{});
  if(!ac)build();if(ac.state!=='running'){if(++stuck>3){stuck=0;const o=ac;build();o.close().catch(()=>{})}ac.resume().catch(()=>{})}}catch(e){}}
 setInterval(()=>{if(document.hidden||!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});if(tune&&tune.paused)tune.play().catch(()=>{})},1500);
 function getBuf(i){if(buf[i])return Promise.resolve(buf[i]);return pend[i]??=fetch('a/s'+i+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>buf[i]=b).catch(e=>{delete pend[i];throw e})}
@@ -59,7 +66,7 @@ function step(d){
  h.forEach((o,i)=>{if(!o.out){const k=o.n+air[i];o.to=k>GOAL-.02?FIN+.6:START+Math.max(0,k)*STEP}
   // a big gift: one steady gallop, through the line and round again at the same speed, then an easy stop
   const run=hot(i),full=o.n>=GOAL;if(run&&!o.fast){o.od=0;o.L=FIN-NOSE-o.x}if(run)o.fast=1;
-  const cross=()=>{o.out=1;o.od=0;o.L=12.35;const f=pours.find(p=>p.i===i&&p.got&&p.got<=p.u);if(f)f.laps++;o.n-=GOAL;const pr=pours.find(p=>p.i===i),more=won&&won.i===i,wn=f?f.w:1;o.win+=wn;save();won={i,t:more?t-.5:t,c:(more?won.c:0)+wn,p:pr||(more?won.p:null)};if(!more||(won.k=(won.k||0)+1)%5===0)party();board()};
+  const cross=()=>{o.out=1;o.od=0;o.L=12.35;const f=pours.find(p=>p.i===i&&p.got&&p.got<=p.u);if(f)f.laps++;o.n-=GOAL;const pr=pours.find(p=>p.i===i),more=won&&won.i===i,wn=f?f.w:1;o.win+=wn;o.at=++turn;save();won={i,t:more?t-.5:t,c:(more?won.c:0)+wn,p:pr||(more?won.p:null)};if(!more||(won.k=(won.k||0)+1)%5===0)party();board()};
   if(o.fast){
    const near=full||run&&o.n+gifts.reduce((a,q)=>a+(q.i===i?q.c:0),0)>=GOAL;   // no braking when the last coins are already in the air
    const lim=o.out||near?99:run?FIN-NOSE-.12:o.to,want=Math.max(0,Math.min(CRUISE,(lim-o.x)*1.9));
@@ -76,7 +83,8 @@ function step(d){
 function party(){if(calm)return;const co=['#f7c02e','#0f9a4d','#fff','#ffd964'];for(let k=0;k<90;k++){const s=k%2?1:-1;conf.push({t,x:540+s*560,y:900+Math.random()*120,vx:-s*(150+Math.random()*800),vy:-(700+Math.random()*900),w:9+Math.random()*9,h:6+Math.random()*5,a:Math.random()*6,r:Math.random()*14-7,c:co[k%4]})}}
 
 /* scoreboard */
-let top3=[0,1,2];function board(){top3=h.map((o,i)=>i).sort((a,b)=>h[b].win-h[a].win||a-b).slice(0,3)}
+let top3=[0,1,2],turn=0;   // on a tie, whoever got there first stays ahead
+function board(){top3=h.map((o,i)=>i).sort((a,b)=>h[b].win-h[a].win||(h[a].at||0)-(h[b].at||0)||a-b).slice(0,3)}
 function rr(x,y,w,hh,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+hh,r);g.arcTo(x+w,y+hh,x,y+hh,r);g.arcTo(x,y+hh,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 const cell=(m,k,c,w,hh,x,y,dw=w,dh=hh)=>g.drawImage(m,k%c*w,(k/c|0)*hh,w,hh,x,y,dw,dh);
 function rail(m,per,y,off,sc){const sf=off*sc%per;g.drawImage(m,sf,0,W-sf,m.height,0,y,W-sf,m.height);g.drawImage(m,W-per,0,sf,m.height,W-sf,y,sf,m.height)}
@@ -125,10 +133,10 @@ function size(){const r=$('st').getBoundingClientRect(),w=Math.min(1080,Math.rou
 new ResizeObserver(size).observe($('st'));
 
 /* الفوز والعملات ترجع لو انقفلت الصفحة بالغلط وانفتحت خلال ثلث ساعة */
-let extra=null;function save(){try{localStorage.setItem('hr_state',JSON.stringify({at:Date.now(),w:h.map(o=>o.win),n:h.map(o=>o.n%GOAL),x:extra&&extra()}))}catch(e){}}
+let extra=null;function save(){try{localStorage.setItem('hr_state',JSON.stringify({at:Date.now(),w:h.map(o=>o.win),r:h.map(o=>o.at||0),n:h.map(o=>o.n%GOAL),x:extra&&extra()}))}catch(e){}}
 setInterval(()=>{if(ready&&half)save()},4000);
-const reset=()=>{pours=[];gifts=[];won=null;h.forEach((o,i)=>{o.win=o.n=0;o.out=o.fast=0;o.v=0;o.x=o.to=base[i];o.od=0});board()};
-const back=()=>{try{const d=JSON.parse(localStorage.getItem('hr_state')||'null');if(!d||!(Date.now()-d.at<12e5))return null;reset();h.forEach((o,i)=>{o.win=Math.max(0,d.w[i]|0);o.n=Math.max(0,Math.min(GOAL-1,d.n[i]|0));aim(i);o.x=o.to});board();return d.x||{}}catch(e){return null}};
+const reset=()=>{pours=[];gifts=[];won=null;h.forEach((o,i)=>{o.win=o.n=o.at=0;o.out=o.fast=0;o.v=0;o.x=o.to=base[i];o.od=0});board()};
+const back=()=>{try{const d=JSON.parse(localStorage.getItem('hr_state')||'null');if(!d||!(Date.now()-d.at<12e5))return null;reset();h.forEach((o,i)=>{o.win=Math.max(0,d.w[i]|0);o.at=d.r?d.r[i]|0:0;turn=Math.max(turn,o.at);o.n=Math.max(0,Math.min(GOAL-1,d.n[i]|0));aim(i);o.x=o.to});board();return d.x||{}}catch(e){return null}};
 const fail=()=>{$('msg').hidden=false;$('msg').textContent='ما اكتمل التحميل. تأكد من النت وافتح الصفحة من جديد.'};
 let acc=0;
 function loop(n){requestAnimationFrame(loop);const d=Math.min(.1,(n-last)/1000||0);last=n;if(window.__hold||document.hidden)return;acc+=d;if(half&&acc<1/33)return;const a=acc;acc=0;for(let k=Math.max(1,Math.ceil(a/.034)),i=0;i<k;i++)step(a/k);draw()}
@@ -136,7 +144,7 @@ window.race={C:C.map(c=>c[0]),send,wake,half:v=>{half=v},reset,back,keep:f=>{ext
  coin:(i,n)=>{if(ready){add(i,n);h[i].p=Math.min(1,h[i].p+.3)}},setPic:(i,m)=>{I['k'+i]=m},pic:n=>I[n],
  last:()=>{const v=h.map(o=>o.win*GOAL+o.n),m=Math.min(...v),L=v.flatMap((x,i)=>x===m?[i]:[]);return L[Math.random()*L.length|0]},   // equal countries take turns, not always the first lane
  busy:()=>gifts.length+pours.reduce((a,p)=>a+p.left,0),
- state:()=>({ready,t:+t.toFixed(1),n:h.map(o=>o.n),win:h.map(o=>o.win),x:h.map(o=>+o.x.toFixed(2)),gifts:gifts.length,pours:pours.length,top3,H,TOP,sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused]}),_:{step,draw}};
+ state:()=>({ready,t:+t.toFixed(1),n:h.map(o=>o.n),win:h.map(o=>o.win),x:h.map(o=>+o.x.toFixed(2)),gifts:gifts.length,pours:pours.length,top3,H,TOP,sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused],song:cur<0?'song':SONG[cur][part]}),_:{step,draw}};
 board();size();
 Promise.all(names.map(load)).then(()=>Promise.all([document.fonts.load('900 40px Cairo','ف'),document.fonts.load('900 40px Cairo','5')]).catch(()=>{})).then(()=>{ready=true;$('msg').hidden=true;size();draw();requestAnimationFrame(loop);dispatchEvent(new Event('race-ready'))}).catch(fail);
 }
