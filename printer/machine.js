@@ -111,7 +111,7 @@ const play=(n,g=1,p0=0,p1=p0,dur=0)=>{window.__log&&window.__log.push([time,n]);
  if(dur){v.gain.setValueAtTime(g,t+dur*.8);v.gain.linearRampToValueAtTime(0,t+dur)}let o=v;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.setValueAtTime(p0,t);o.pan.linearRampToValueAtTime(p1,t+L);v.connect(o)}s.connect(v);o.connect(bus);s.start(t);if(dur)s.stop(t+dur+.02)};
 const pick=(p,n)=>p+Math.floor(Math.random()*n);
 let si=0,ci=0,bed=null;
-const S=()=>SETS[si],fast=()=>busy()>2||!!(act&&act.k===0&&queue[0]&&queue[0].n);   // hurry when many wait, or when a gift waits behind a small sheet
+const S=()=>SETS[si],fast=()=>busy()>2||!!(act&&act.k===0&&queue[0]&&queue[0].n)||queue.some(q=>q.why==='name');   // hurry when many wait, when a gift waits behind a small sheet, or when a name waits
 
 // a continuous recording runs while the head prints
 const run=()=>{const s=S(),n=s.k+'_l';if(!s.loop||bed||!ac||ac.state!=='running'||!buf[n]||document.hidden)return;const t=ac.currentTime,o=ac.createBufferSource(),v=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():null;o.buffer=buf[n];o.loop=true;o.loopStart=.1;o.loopEnd=.1+s.loop;o.playbackRate.value=s.rate*(fast()?1.2:1);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(1,t+.06);o.connect(v);if(p){v.connect(p);p.connect(bus)}else v.connect(bus);o.start(t,.1);bed={o,v,p}};
@@ -127,10 +127,9 @@ const rnd=(a,b)=>a+Math.random()*(b-a),calmT=[1,0,0,0],calmC=[0,0,0,0];
 const fresh=()=>({e:YE,len:6,pg:null,row:0,cu:0,k1:rnd(.75,1.25)});
 const kind=j=>j.n?j.n*j.coins>50?2:1:0;
 // order on paper: gifts before everyone, then follows, 50 likes, first comments, people who just came in, and last the sheets that only keep the machine busy
-const RANK={like:2,chat:3,name:3,event:3,big:2,show:4,hi:4,idle:5},rank=j=>j.n?0:RANK[j.why]||1,busy=()=>queue.filter(q=>rank(q)<4).length;let tips=[],tipN=0;
+const RANK={like:2,chat:3,event:3,big:2,show:4,hi:4,idle:5},rank=j=>j.n||j.why==='name'?0:RANK[j.why]||1,busy=()=>queue.filter(q=>rank(q)<4).length;let tips=[],tipN=0;
 const add=j=>{j.t0=time;const R=rank(j);if(!R){const w=queue.find(q=>q.n&&q.id===j.id&&q.gid===j.gid);if(w){w.n+=j.n;return w}}
- else{const nm=j.why==='name',mine=q=>q.id===j.id&&rank(q)&&(q.why==='name')===nm;   // the name in calligraphy is a sheet of its own: it neither replaces nor is replaced by the person's other sheets, and one person may have several (live.js keeps it to 5)
-  if(!nm){if(queue.some(q=>mine(q)&&rank(q)<=R))return null;queue=queue.filter(q=>!mine(q))}if(queue.filter(q=>rank(q)===R).length>=(R===3?40:20))return null}   // one person never waits twice for the same kind of sheet
+ else{if(queue.some(q=>q.id===j.id&&rank(q)&&rank(q)<=R))return null;queue=queue.filter(q=>q.id!==j.id||!rank(q));if(queue.filter(q=>rank(q)===R).length>=(R===3?40:20))return null}   // one person never waits twice for the same kind of sheet
  let i=queue.findIndex(q=>rank(q)>R);if(i<0)i=queue.length;queue.splice(i,0,j);return j};
 const say=()=>{};
 const ez=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
@@ -139,7 +138,7 @@ const tick=()=>{
  time++;
  if(time%60===0)queue=queue.filter(q=>q.why!=='hi'||time-q.t0<7200);   // a welcome that waited two minutes is dropped: they may have left
  let nx=-1;if(ph==='idle'&&queue.length){nx=queue.findIndex(q=>q.ready);if(nx>0&&!rank(queue[0])&&time-queue[0].t0<360)nx=-1}   // a gift whose picture is still coming keeps its turn
- let mate=-1;if(nx>=0){mate=queue.findIndex((q,i)=>i!==nx&&q.ready);if(mate<0&&time-queue[nx].t0<PAIR&&!fast())nx=-1}   // two on every sheet: one alone waits a moment for company
+ let mate=-1;if(nx>=0){mate=queue.findIndex((q,i)=>i!==nx&&q.ready);if(mate<0&&time-queue[nx].t0<PAIR&&!fast()&&queue[nx].why!=='name')nx=-1}   // two on every sheet: one alone waits a moment for company (a name never waits)
  if(nx>=0){const L=[queue[nx]];if(mate>=0)L.push(queue[mate]);queue=queue.filter(q=>!L.includes(q));act.pg=page(L.map(j=>j.paint?own(j):j.cal!=null&&window.CAL?CAL.sheet(j.cal,j.name,j.id):art(kind(j),j.name,j.pic,j.gift,j.n,j.say)));act.k=Math.max(...L.map(kind));
   for(const j of L){j.done=true;did.push([j.why||(j.n?'gift':'follow'),j.name])}while(did.length>200)did.shift();act.full=act.pg.h+LEAD+TAIL;act.row=LEAD;ph='print';say();pass()}
  const sp=fast()?2:1;
@@ -211,7 +210,7 @@ const size=()=>{const w=$('st').clientWidth,h=$('st').clientHeight,z=Math.max(w/
 let last=0,acc=0,hold=false;
 const moving=()=>ph!=='idle';
 const loop=n=>{requestAnimationFrame(loop);if(hold||document.hidden){last=n;return}const d=Math.min(.1,(n-last)/1e3||0);last=n;acc+=d*60;let k=Math.min(6,Math.floor(acc+.02));acc-=k;const was=moving();while(k-->0)tick();if(tips.length&&(time/210|0)!==tipN){tipN=time/210|0;dirty=2}if(moving()||was)dirty=Math.max(dirty,1);if(half&&(odd^=1))return;if(dirty>0){dirty--;draw()}};
-window.printer={add,wake,half:v=>{half=v},redraw:()=>{dirty=2},pic:n=>I[n],waiting:()=>queue.length,idle:()=>ph==='idle'&&!queue.length,letter,tips:l=>{tips=l},clear:()=>{queue=[]},state:()=>({ph,f,q:queue.map(q=>[q.name,q.n||0,!!q.ready]),sheets:sheets.map(s=>s.k),act:act&&act.k,ready,did:[...did],sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused]}),_:{tick,draw,hold:v=>{hold=v}}};
+window.printer={add,wake,half:v=>{half=v},redraw:()=>{dirty=2},pic:n=>I[n],waiting:()=>queue.length,has:j=>queue.includes(j),idle:()=>ph==='idle'&&!queue.length,letter,tips:l=>{tips=l},clear:()=>{queue=[]},state:()=>({ph,f,q:queue.map(q=>[q.name,q.n||0,!!q.ready]),sheets:sheets.map(s=>s.k),act:act&&act.k,ready,did:[...did],sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused]}),_:{tick,draw,hold:v=>{hold=v}}};
 Promise.all([...names.map(load),document.fonts.load('800 80px Print','أبو'),document.fonts.load('800 80px Print','Sara')]).then(()=>{
  for(const[k,n,o]of[['plate','w-plate.jpg',{}],['mask','w-mask.png',{}],['L','w-L.webp',{}],['G','w-G.webp',{}],['lut','lut.png',{}],['fib','fib.webp',{rep:1,mip:1}],['figo','figo.webp',{rep:1,mip:1}],['heads','w-heads.webp',{pre:1}],['shad','w-shad.webp',{}]])T[k]=tex(I[n],o);
  scr=tex(sc);const b=document.createElement('canvas');b.width=b.height=2;const x=b.getContext('2d');x.fillRect(0,0,2,2);const z=tex(b);blank={a:z,g:z};const o=document.createElement('canvas');o.width=o.height=2;const ox=o.getContext('2d');ox.fillStyle='#000';ox.fillRect(0,0,2,2);nog=tex(o);act=fresh();size();new ResizeObserver(size).observe($('st'));ready=true;document.fonts.ready.then(()=>{pct=-1;dirty=2});document.fonts.addEventListener?.('loadingdone',()=>{pct=-1;dirty=2});

@@ -23,9 +23,9 @@ const heard=(u,text)=>{const id=uid(u);if(id==='?')return;let t=String(text||'')
  t=t.replace(/[^\p{L}\p{M}\s]/gu,' ').replace(/\s+/g,' ').trim();
  if(!asked){const a=t.match(/^(?:انا|أنا)\s+(.+)$/);if(a)t=a[1];if(!isName(t,u))return}
  if(!t||[...t].length>24||t.split(' ').length>(asked?4:3))return;
- // each name goes straight into the queue: up to 5 names a person in a stream, the same name only once
- const o=named.get(id)||{n:new Set(),jobs:[]};if(o.jobs.length>=5||o.n.has(norm(t)))return;
- const j={id,name:t,why:'name',cal:tier(id),ready:true};if(P().add(j)===j){o.n.add(norm(t));o.jobs.push(j);named.set(id,o);note(`${who(u)}: اسمه ${t}`)}};
+ // every name goes straight to the front of the queue. Only the same name again within 30 s, or a 4th name while 3 still wait, is let go
+ const o=named.get(id)||{n:new Map(),jobs:[]},key=norm(t).replace(/\s/g,'');if(Date.now()-(o.n.get(key)||0)<3e4||o.jobs.filter(q=>P().has(q)).length>=3)return;
+ const j={id,name:t,why:'name',cal:tier(id),ready:true};if(P().add(j)===j){o.n.set(key,Date.now());o.jobs=o.jobs.filter(q=>P().has(q)).concat(j);named.set(id,o);note(`${who(u)}: اسمه ${t}`)}};
 const log=[],note=t=>{log.unshift(t);log.length=Math.min(log.length,8);if(!box.hidden)feed()};
 const feed=()=>{const l=$('#phL');l.textContent='';if(!log.length)return;const b=document.createElement('b');b.textContent='آخر ما وصل';l.append(b);for(const t of log){const s=document.createElement('span');s.dir='auto';s.textContent=t;l.append(s)}};
 let pt=0;const say=(t,cls,ms)=>{clearTimeout(pt);pill.textContent=t;pill.className=(cls||'')+' on';if(ms)pt=setTimeout(()=>pill.classList.remove('on'),ms)},mark=c=>{dot.className=c};
