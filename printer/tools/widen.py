@@ -166,23 +166,39 @@ def poly_mask(shape, pts, grow=0):
     return m.astype(bool)
 
 # ---------------- canvas ----------------
-def to_canvas(img, interp=cv2.INTER_AREA):
-    """New-plate image (NH x NW) -> plate of the page (FULL x W) at scale K, centred, row 0 at YC."""
-    nw, nh = int(round(NW * K)), int(round(NH * K))
+LEVEL = 3.24       # degrees: the camera leaned, and three times the width made it show; the page turns everything so the machine stands level
+PLQ_LEVEL = 3.83   # the plaque leaned a little more
+AFF = None         # new-plate coords -> page: canvas = A @ (X, Y) + b; set by set_affine()
+
+def turn(deg):
+    a = np.radians(deg); return np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+
+def set_affine(warped, known):
+    """Scale K, turned by LEVEL, the machine in the middle of the page and at the height YC gives it."""
+    global AFF
+    m = (known & ~is_marble(warped))[::3, ::3]
+    i, j = np.nonzero(m); X = NX0 + 3 * j; Y = NY0 + 3 * i; k = (Y > 250) & (Y < 1300); X, Y = X[k], Y[k]
+    R = turn(LEVEL); pc = np.array([(np.percentile(X, .5) + np.percentile(X, 99.5)) / 2, (np.percentile(Y, .5) + np.percentile(Y, 99.5)) / 2])
+    A = K * R; b = np.array([540, YC + K * pc[1]]) - A @ pc
+    cx = (A @ np.stack([X, Y]) + b[:, None])[0]
+    b[0] += 540 - (np.percentile(cx, .5) + np.percentile(cx, 99.5)) / 2
+    AFF = (A, b)
+
+def to_canvas(img, interp=cv2.INTER_AREA, border=cv2.BORDER_CONSTANT):
+    """New-plate image (NH x NW) -> plate of the page (FULL x W): scaled by K first, then turned and placed."""
+    A, b = AFF
+    nw, nh = int(round(NW * K)), int(round(NH * K)); kx, ky = nw / NW, nh / NH
     small = cv2.resize(img, (nw, nh), interpolation=interp)
-    out = np.zeros((FULL, W) + img.shape[2:], small.dtype)
-    ox = int(round(540 - K * (540 - NX0))); oy = int(round(YC + K * NY0))
-    xs, ys = max(0, ox), max(0, oy); xe, ye = min(W, ox + nw), min(FULL, oy + nh)
-    out[ys:ye, xs:xe] = small[ys - oy:ye - oy, xs - ox:xe - ox]
-    inside = np.zeros((FULL, W), bool); inside[ys:ye, xs:xe] = True
-    return out, inside, (ox, oy)
+    S = np.array([[1 / kx, 0, NX0 - .5 + .5 / kx], [0, 1 / ky, NY0 - .5 + .5 / ky]])   # small pixel -> new-plate coords
+    T = np.hstack([A @ S[:, :2], (A @ S[:, 2] + b)[:, None]])
+    out = cv2.warpAffine(small, T, (W, FULL), flags=cv2.INTER_LINEAR, borderMode=border)
+    inside = cv2.warpAffine(np.ones((nh, nw), np.float32), T, (W, FULL), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT) > .999
+    return out, inside, None
 
 def canvas_of(X, Y):
     """New-plate coords -> page plate coords."""
-    return 540 + K * (np.asarray(X, float) - 540), YC + K * np.asarray(Y, float)
-
-def new_of_canvas(cx, cy):
-    return 540 + (np.asarray(cx, float) - 540) / K, (np.asarray(cy, float) - YC) / K
+    A, b = AFF; c = A @ np.stack([np.asarray(X, float), np.asarray(Y, float)]) + b[:, None] if np.ndim(X) else A @ [X, Y] + b
+    return c[0], c[1]
 
 # ---------------- marble: grown from the render's own clean marble ----------------
 def is_marble(img):
@@ -290,6 +306,7 @@ def build_plate():
     known &= ~plq
     floor = remap(poly_mask(plate.shape[:2], np.array([[196, 856], [836, 842], [836, 1060], [196, 1060]], float)).astype(np.float32), u, v, cv2.INTER_LINEAR, cv2.BORDER_CONSTANT) > 0.01
     known &= ~(floor & (sec == 2))
+    set_affine(warped, known)
     canvas, inside, _ = to_canvas(warped)
     kc, _, _ = to_canvas(known.astype(np.float32)); kc = (kc > 0.98) & inside
     # the light on the floor: measured on the original marble, stretched across the gaps like the machine
@@ -321,6 +338,10 @@ def place_plaque(img, plate):
     rgb = plate[y0:y1, x0:x1].astype(np.float32); a = m[y0:y1, x0:x1]
     w, h = int((x1 - x0) * PLQ_SCALE), int((y1 - y0) * PLQ_SCALE)
     rgb = cv2.resize(rgb, (w, h), interpolation=cv2.INTER_AREA); a = cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
+    # level: turned about its middle, on a margin so the corners stay
+    pad = 12; rgb = cv2.copyMakeBorder(rgb, pad, pad, pad, pad, cv2.BORDER_REPLICATE); a = cv2.copyMakeBorder(a, pad, pad, pad, pad, cv2.BORDER_CONSTANT)
+    w, h = w + 2 * pad, h + 2 * pad; R = turn(PLQ_LEVEL); c = np.array([w / 2, h / 2]); T = np.hstack([R, (c - R @ c)[:, None]])
+    rgb = cv2.warpAffine(rgb, T, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); a = cv2.warpAffine(a, T, (w, h), flags=cv2.INTER_LINEAR)
     ox, oy = 540 - w // 2, PLQ_Y - h // 2
     out = img.astype(np.float32)
     sh_ = np.zeros(img.shape[:2], np.float32); sh_[oy + 10:oy + 10 + h, ox + 6:ox + 6 + w] = a
@@ -330,8 +351,6 @@ def place_plaque(img, plate):
     out[oy:oy + h, ox:ox + w] = reg * (1 - a[..., None]) + rgb * a[..., None]
     return np.clip(out, 0, 255).astype(np.uint8), (ox, oy, w, h)
 
-def pic_canvas_y(vpic):            # picture row (old camera) -> page plate row
-    return YC + K * (np.asarray(vpic, float) + UP)
 
 def build_masks(uv):
     u, v, sec, t = uv
@@ -340,8 +359,8 @@ def build_masks(uv):
     mk = np.asarray(Image.open(A / 'mask.png').convert('L')).astype(np.float32) / 255
     mo[500 + UP:940 + UP] = np.maximum(mo[500 + UP:940 + UP], mk)
     mw = remap(mo, u, v, cv2.INTER_LINEAR, cv2.BORDER_REPLICATE)
-    mc, inside, _ = to_canvas(mw)
-    r0 = int(np.floor(pic_canvas_y(470))); r1 = int(np.ceil(pic_canvas_y(980)))
+    mc, inside, _ = to_canvas(mw, border=cv2.BORDER_REPLICATE)
+    r0 = int(np.argmax(mc.min(1) < .999)) - 2; r1 = int(FULL - np.argmax(mc[::-1].max(1) > .001)) + 2
     mask = mc[r0:r1]
     # the light on the paper, measured in Blender over picture x 150..1000, y 560..1920
     lights = []
@@ -350,9 +369,9 @@ def build_masks(uv):
         im = cv2.resize(im, (850, 1360), interpolation=cv2.INTER_CUBIC)
         full = cv2.copyMakeBorder(im, 560 + UP, FULL - (1920 + UP), 150, W - 1000, cv2.BORDER_REPLICATE)
         lw = remap(full, u, v, cv2.INTER_LINEAR, cv2.BORDER_REPLICATE)
-        lc, _, _ = to_canvas(lw)
+        lc, _, _ = to_canvas(lw, border=cv2.BORDER_REPLICATE)
         lights.append(lc)
-    q0 = int(np.floor(pic_canvas_y(540))); q1 = int(np.ceil(pic_canvas_y(2240)))
+    q0 = r0; q1 = min(FULL, int(canvas_of(540, 2240 + UP)[1]) + 60)
     L, G = [cv2.resize(l[q0:q1], (W // 2, (q1 - q0) // 2), interpolation=cv2.INTER_AREA) for l in lights]
     return mask, (r0, r1), L, G, (q0, q1)
 
@@ -387,10 +406,15 @@ def build_all():
     heads.save(A / 'w-heads.webp', quality=92, method=6)
     build_shadow(hinfo).save(A / 'w-shad.webp', lossless=True)
     sx0, sy0 = (float(x) for x in sh(700))
-    # the page draws with the old camera; T moves its picture onto the new plate: x' = 540 + K (x - 540), y' = YC + K (y + UP)
-    Tm = np.diag([K * 1080 / W, K * 1920 / FULL, 1, 1]).astype(float)
-    Tm[0, 3] = 0.0; Tm[1, 3] = (1 - (YC + K * UP) / (FULL / 2)) - K * 1920 / FULL
-    out = dict(k=K, yc=YC + K * UP, m=(Tm @ M).tolist(), cl=CL, cr=CR, sx=round(sx0, 2), sy=round(sy0, 2),
+    # the page draws with the old camera; Tm moves its picture onto the new plate (old clip -> picture -> plate -> page -> new clip)
+    Af, bf = AFF
+    P1 = np.array([[540, 0, 540], [0, -960, 960 + UP], [0, 0, 1.]])
+    P2 = np.vstack([np.hstack([Af, bf[:, None]]), [0, 0, 1]])
+    P3 = np.array([[1 / 540, 0, -1], [0, -1 / 1170, 1], [0, 0, 1.]])
+    H = P3 @ P2 @ P1
+    Tm = np.array([[H[0, 0], H[0, 1], 0, H[0, 2]], [H[1, 0], H[1, 1], 0, H[1, 2]], [0, 0, 1, 0], [0, 0, 0, 1.]])
+    ap = np.hstack([Af, (Af @ [0, UP] + bf)[:, None]])        # old picture px -> page px
+    out = dict(k=K, a=[round(float(v), 7) for v in ap.flatten()], m=(Tm @ M).tolist(), cl=CL, cr=CR, sx=round(sx0, 2), sy=round(sy0, 2),
                mask=[r0, r1], light=[q0, q1], plaque=plq, head=hinfo,
                cable=dict(y=592.5, x=622, tilt=-0.057, gap=30, w=25, anchor=527, len=790))
     (ROOT / 'tools' / 'wide.json').write_text(json.dumps(out))

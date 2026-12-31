@@ -1,10 +1,10 @@
 /* ماكينة الطباعة: الرسم والحركة والصوت. الماكينة عريضة: ورقها ثلاث مرات عرض الماكينة الأولى، وكل ورقة فيها اثنين.
-   الورق ما ينقص: شريط واحد يطلع من الماكينة وينزل لين يختفي تحت الشاشة. الصور الجديدة (a/w-*) تطلع من tools/widen.py. Lighting and wood/metal scans: Poly Haven (CC0). Sounds: CC0 recordings (Freesound 204355, 403564, 161214; Paper Cutter micro pack). Font: Cairo (OFL). */
+   الورق ما ينقص: شريط واحد يطلع من الماكينة ويمشي على الطاولة لتحت لين يختفي تحت الشاشة. الصورة كلها مدوّرة شوي عشان الماكينة تكون موزونة. الصور الجديدة (a/w-*) تطلع من tools/widen.py. Lighting and wood/metal scans: Poly Haven (CC0). Sounds: CC0 recordings (Freesound 204355, 403564, 161214; Paper Cutter micro pack). Font: Cairo (OFL). */
 {
 const D=/*DATA*/{"fr":[{"h":1.75,"pic":[1335,525.0,270],"name":[592.5,570.0]},{"h":2.95,"pic":[900.0,630,380],"name":[900.0,1370]},{"h":3.62,"pic":[900,933.96,455],"name":[900,1700],"gold":1}],"m":[[7.285827159881592,-0.5752726197242737,0.04498618096113205,-0.16838304698467255],[0.24697335064411163,3.3168728351593018,2.416317939758301,-4.346141338348389],[0.051239099353551865,0.5856656432151794,-0.8091787695884705,20.84499168395996],[0.05122885853052139,0.5855485796928406,-0.8090170621871948,21.04080581665039]],"hx":[-1.22,-1.2169992129083038,-1.2079968516332154,-1.1929929161747344,-1.171987406532861,-1.1449803227075954,-1.1119716646989375,-1.072961432506887,-1.0279496261314442,-0.9770562770562771,-0.9242424242424242,-0.8714285714285714,-0.8186147186147186,-0.7658008658008657,-0.7129870129870131,-0.6601731601731602,-0.6073593073593074,-0.5545454545454546,-0.5017316017316017,-0.4489177489177488,-0.39610389610389607,-0.3432900432900432,-0.29047619047619033,-0.2376623376623378,-0.18484848484848504,-0.13203463203463217,-0.0792207792207793,-0.026406926406926212,0.026406926406926212,0.07922077922077908,0.13203463203463195,0.18484848484848482,0.23766233766233769,0.29047619047619055,0.3432900432900432,0.39610389610389607,0.44891774891774894,0.5017316017316018,0.5545454545454547,0.6073593073593075,0.6601731601731604,0.7129870129870133,0.7658008658008659,0.8186147186147188,0.8714285714285717,0.9242424242424245,0.977056277056277,1.0279496261314442,1.0729614325068868,1.1119716646989375,1.1449803227075954,1.171987406532861,1.192992916174734,1.2079968516332154,1.2169992129083036,1.22],"sL":4.869111943244934,"sG":4.451309323310852,"hb":[[183,582,375,296],[183,582,375,296],[185,582,375,296],[188,582,374,296],[192,581,374,296],[196,581,376,296],[203,581,375,296],[210,581,374,296],[218,581,374,295],[228,580,374,295],[237,580,375,295],[247,580,370,294],[257,580,365,294],[266,579,361,294],[276,579,355,294],[286,579,350,293],[296,579,345,293],[305,578,341,293],[315,578,336,292],[325,577,331,293],[335,577,325,292],[344,577,321,292],[354,577,316,291],[364,577,311,291],[373,576,307,291],[383,576,302,290],[392,576,297,290],[402,576,292,289],[412,575,287,290],[421,575,283,290],[431,575,278,289],[441,575,273,288],[450,574,268,289],[460,574,263,288],[470,574,258,288],[480,573,253,288],[489,573,249,287],[499,573,243,287],[508,572,239,287],[518,572,234,287],[524,571,233,287],[524,570,238,288],[524,570,242,287],[528,570,243,286],[538,569,238,287],[548,569,233,287],[556,568,230,287],[566,568,228,286],[574,567,228,287],[580,567,230,286],[586,566,230,287],[592,566,229,287],[596,566,229,287],[598,566,230,286],[600,566,229,286],[600,566,230,286]],"cw":378,"ch":298,"aw":3024,"ah":2086,"pad":0.0,"scr":[[-0.64,4.060198044374596,0.9876774900335842],[0.64,4.060198044374596,0.9876774900335842],[0.64,4.375402345817285,1.2339420801638474],[-0.64,4.375402345817285,1.2339420801638474]]};
-const WD=/*WIDE*/{"k":0.503,"yc":318.36,"m":[[3.664771061,-0.289362128,0.022628049,-0.084696673],[0.11807662,1.553485854,0.742272201,4.837899849],[0.051239099,0.585665643,-0.80917877,20.844991684],[0.051228859,0.58554858,-0.809017062,21.040805817]],"cl":340,"cr":615,"sx":529.6,"sy":-31.23,"mask":[554,812],"light":[589,1446],"plaque":[339,180,403,165],"head":[[99.5,93],[100.5,93],[100.0,93],[99.5,93],[99.5,93],[100.5,94],[99.5,93],[99.5,93],[99.5,93],[99.0,93],[100.0,93],[99.0,93],[99.0,93],[99.5,94],[99.5,93],[98.5,93],[98.5,93],[99.5,94],[99.0,93],[98.5,93],[98.5,93],[99.0,94],[98.5,93],[98.5,93],[99.0,94],[98.5,93],[99.5,94],[99.0,94],[99.0,94],[99.0,94],[99.0,94],[99.0,94],[99.5,94],[99.0,94],[98.5,94],[98.5,93],[99.0,94],[98.5,94],[99.5,94],[99.0,94],[102.5,98],[112.0,107],[122.0,117],[127.5,123],[126.5,122],[126.5,122],[128.0,124],[127.0,123],[127.0,123],[128.5,124],[128.5,125],[127.5,123],[126.5,123],[127.5,124],[127.5,124],[127.5,124]],"cable":{"y":592.5,"x":622,"tilt":-0.057,"gap":30,"w":25,"anchor":527,"len":790}};
+const WD=/*WIDE*/{"k":0.503,"a":[0.502196,-0.0284288,281.5608428,0.0284288,0.502196,303.0097957],"m":[[3.670015315,-0.137036272,0.166503922,-0.870953762],[0.022350123,1.559231443,0.739555095,4.85683274],[0.051239099,0.585665643,-0.80917877,20.844991684],[0.051228859,0.58554858,-0.809017062,21.040805817]],"cl":340,"cr":615,"sx":529.6,"sy":-31.23,"mask":[582,807],"light":[582,1503],"plaque":[327,168,427,189],"head":[[99.5,93],[100.5,93],[100.0,93],[99.5,93],[99.5,93],[100.5,94],[99.5,93],[99.5,93],[99.5,93],[99.0,93],[100.0,93],[99.0,93],[99.0,93],[99.5,94],[99.5,93],[98.5,93],[98.5,93],[99.5,94],[99.0,93],[98.5,93],[98.5,93],[99.0,94],[98.5,93],[98.5,93],[99.0,94],[98.5,93],[99.5,94],[99.0,94],[99.0,94],[99.0,94],[99.0,94],[99.0,94],[99.5,94],[99.0,94],[98.5,94],[98.5,93],[99.0,94],[98.5,94],[99.5,94],[99.0,94],[102.5,98],[112.0,107],[122.0,117],[127.5,123],[126.5,122],[126.5,122],[128.0,124],[127.0,123],[127.0,123],[128.5,124],[128.5,125],[127.5,123],[126.5,123],[127.5,124],[127.5,124],[127.5,124]],"cable":{"y":592.5,"x":622,"tilt":-0.057,"gap":30,"w":25,"anchor":527,"len":790}};
 const $=i=>document.getElementById(i),cv=$('c');
-const W=1080,FULL=2340,HW=4.5,YE=1.95,BAND=.48,LEAD=.12,TAIL=.14,NF=44,TURN=8,LAP=4,PAIR=100,K=WD.k,YC=WD.yc;   // HW: half the paper, in world units (it was 1.5)
+const W=1080,FULL=2340,HW=4.5,YE=1.95,BAND=.48,LEAD=.12,TAIL=.14,NF=44,TURN=8,LAP=4,PAIR=100,AF=WD.a;   // AF: old picture px -> page px (scaled, turned level, centred)   // HW: half the paper, in world units (it was 1.5)
 const gl=cv.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
 const M=WD.m,flat=[0,1,2,3].flatMap(c=>[0,1,2,3].map(r=>M[r][c]));   // the old camera, moved onto the wide plate
 const fail=t=>{$('msg').hidden=false;$('msg').textContent=t;document.body.classList.add('bad')};
@@ -13,7 +13,7 @@ if(!gl)fail('المتصفح ما يدعم عرض الماكينة. حدّثه و
 const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;precision highp sampler2D;\nconst float HW=4.5;\n'+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);gl.attachShader(p,o)}gl.bindAttribLocation(p,0,'q');gl.bindAttribLocation(p,1,'sv');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);
  const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return{p,u}};
 // textured rectangle in pixels of the plate
-const RECT=prog(`in vec2 q;uniform vec4 r,s;out vec2 t;void main(){t=s.xy+q*s.zw;vec2 p=r.xy+q*r.zw;gl_Position=vec4(p.x/540.-1.,1.-p.y/1170.,0,1);}`,
+const RECT=prog(`in vec2 q;uniform vec4 r,s;uniform vec3 ax,ay;out vec2 t;void main(){t=s.xy+q*s.zw;vec2 p=r.xy+q*r.zw;p=vec2(dot(ax,vec3(p,1)),dot(ay,vec3(p,1)));gl_Position=vec4(p.x/540.-1.,1.-p.y/1170.,0,1);}`,
 `in vec2 t;uniform sampler2D a;uniform float k;out vec4 o;void main(){o=texture(a,t);if(k>.5)o=vec4(o.rgb,1);}`);
 // quad in world space (status screen)
 const QUAD=prog(`in vec2 q;uniform mat4 m;uniform vec3 c[4];out vec2 t;void main(){t=vec2(q.x,1.-q.y);vec3 p=mix(mix(c[0],c[1],q.x),mix(c[3],c[2],q.x),q.y);gl_Position=m*vec4(p,1);}`,
@@ -25,13 +25,8 @@ float hz(vec2 p){float s=p.y-e.x,c=clamp((.95-s)/.95,0.,1.),g=clamp((.62-(e.x+e.
 vec2 mid(){return vec2(0,e.x+e.y*.5);}
 vec2 put(vec2 p){vec2 q=p-mid();return mid()+vec2(tr.x*q.x-tr.y*q.y,tr.y*q.x+tr.x*q.y)+tr.zw;}
 vec2 back(vec2 p){vec2 q=p-tr.zw-mid();return mid()+vec2(tr.x*q.x+tr.y*q.y,-tr.y*q.x+tr.x*q.y);}`;
-// where a point of the paper shows: near the machine on the table as the camera sees it; past dp.x it turns and runs straight
-// down the screen at the width it had there (the camera would make it wider and push it right), its rows spread out over dp.w
-const DROP=`uniform vec4 dp;
-vec4 place(mat4 m,vec3 P){if(P.y>=dp.x)return m*vec4(P,1);vec4 c=m*vec4(P.x,dp.x,P.z,1);float d=dp.x-P.y,T=dp.w;
- float D=d<T?dp.y*d+(dp.z-dp.y)*d*d/(2.*T):dp.y*T+(dp.z-dp.y)*T*.5+dp.z*(d-T);return vec4(c.x,c.y-D/1170.*c.w,c.z,c.w);}`;
 // shadow of the paper on the table
-const SHAD=prog(`in vec2 q;uniform mat4 m;uniform vec2 e;out vec2 w;${DROP}void main(){w=vec2(mix(-HW-.5,HW+1.1,q.x),mix(e.x-.8,min(e.x+e.y+.3,2.6),q.y));gl_Position=place(m,vec3(w,0));}`,
+const SHAD=prog(`in vec2 q;uniform mat4 m;uniform vec2 e;out vec2 w;void main(){w=vec2(mix(-HW-.5,HW+1.1,q.x),mix(e.x-.8,min(e.x+e.y+.3,2.6),q.y));gl_Position=m*vec4(w,0,1);}`,
 `in vec2 w;out vec4 o;${HGT}
 uniform sampler2D k;uniform vec3 vp;uniform vec2 mr;
 void main(){vec2 L=vec2(-1.2,.62);float h=.05;vec2 p=w,w0=back(w);for(int i=0;i<3;i++){p=back(w+L*h);h=hz(vec2(clamp(p.x,-HW,HW),clamp(p.y,e.x,e.x+e.y)));}
@@ -40,8 +35,8 @@ void main(){vec2 L=vec2(-1.2,.62);float h=.05;vec2 p=w,w0=back(w);for(int i=0;i<
  vec2 s=vec2(gl_FragCoord.x/vp.x*1080.,(1.-(gl_FragCoord.y-vp.z)/vp.y)*2340.);float mk=s.y<mr.x?1.:s.y<mr.y?texture(k,vec2(s.x/1080.,(s.y-mr.x)/(mr.y-mr.x))).r:0.;
  float f=(1.-.60*a)*(1.-ao*(1.-a));o=vec4(vec3(mix(f,1.,mk))*vec3(1),1);}`);
 // a sheet of paper: print x light measured in Blender, then Blender's own film response
-const SHEET=prog(`in vec2 q;uniform mat4 m;out vec2 w;out vec3 n;${HGT}${DROP}
-uniform float gp;void main(){w=vec2(mix(-HW,HW,q.x),e.x+q.y*e.y);float z=hz(w),d=.01;vec2 b=w;float en=smoothstep(e.x+e.y-.75,e.x+e.y,w.y);b.y-=gp*past(w.x)*en*en;if(ct.w>.5&&kn.y<8.)b.y+=.014*(1.-past(w.x))*step(.999,q.y);b=put(b);n=normalize(vec3((hz(w-vec2(d,0))-hz(w+vec2(d,0)))/(2.*d),(hz(w-vec2(0,d))-hz(w+vec2(0,d)))/(2.*d),1));gl_Position=place(m,vec3(b,z));}`,
+const SHEET=prog(`in vec2 q;uniform mat4 m;out vec2 w;out vec3 n;${HGT}
+uniform float gp;void main(){w=vec2(mix(-HW,HW,q.x),e.x+q.y*e.y);float z=hz(w),d=.01;vec2 b=w;float en=smoothstep(e.x+e.y-.75,e.x+e.y,w.y);b.y-=gp*past(w.x)*en*en;if(ct.w>.5&&kn.y<8.)b.y+=.014*(1.-past(w.x))*step(.999,q.y);b=put(b);n=normalize(vec3((hz(w-vec2(d,0))-hz(w+vec2(d,0)))/(2.*d),(hz(w-vec2(0,d))-hz(w+vec2(0,d)))/(2.*d),1));gl_Position=m*vec4(b,z,1);}`,
 `${HGT.replace('uniform vec2 e;','uniform vec2 e;')}
 in vec2 w;in vec3 n;out vec4 o;uniform vec3 vp;uniform vec2 sc,mr,lq;uniform vec4 pr;uniform sampler2D art,gold,L,G,fb,fg,lut,k;uniform float ph,fr;
 vec3 film(vec3 c){vec3 x=clamp((log2(max(c,vec3(1e-5)))+9.)/14.,0.,1.)*31.;float b=floor(x.b),f=x.b-b;vec2 u=vec2((x.r+.5)/1024.,1.-(x.g+.5)/32.);return mix(texture(lut,u+vec2(b/32.,0)).rgb,texture(lut,u+vec2(min(b+1.,31.)/32.,0)).rgb,f);}
@@ -157,8 +152,7 @@ const tick=()=>{
 const move=e=>{const d=e-act.e;act.e=e;for(const s of sheets)s.e+=d};
 const hf=()=>dir>0?f:NF-1-f;
 const cam=(x,y)=>{const c=[0,1,3].map(r=>M[r][0]*x+M[r][1]*y+M[r][3]);return[(c[0]/c[2]+1)*540,(1-c[1]/c[2])*1170]};
-const YD=YE-.25,TD=1.6,R0=(cam(0,YD-.01)[1]-cam(0,YD)[1])/.01,R1=(cam(HW,YD)[0]-cam(-HW,YD)[0])/(2*HW),DP=[YD,R0,R1,TD];
-const GONE=YD-(TD+(FULL+60-cam(0,YD)[1]-(R0*TD+(R1-R0)*TD/2))/R1);   // paper beyond this has left the screen
+let GONE=YE;while(cam(-HW,GONE)[1]<FULL+40||cam(HW,GONE)[1]<FULL+40)GONE-=.05;   // paper beyond this has left the screen
 /* ---- the head on the wide carriage ---- */
 // the frames were rendered along the old carriage; on the wide one the head takes the frame of the same place on the old
 // machine (left part, the cut, the middle, the cut, right part) and is moved by as much as that part was moved
@@ -167,11 +161,11 @@ const hxn=D.hx.map(v=>(v-D.hx[0])/(D.hx[D.hx.length-1]-D.hx[0])),ease=t=>{const 
 const HX=[],RX=[];for(let i=0;i<NF;i++){const g=ease(i/(NF-1));HX.push(XL+(XR-XL)*g);RX.push(1.1*HW*(2*g-1))}   // where the head stands (picture px) and where it prints (world)
 const sect=x=>{const{cl,cr,sx,sy}=WD;if(x<cl-sx)return[x+sx,-sy];if(x<cl)return[cl,-(cl-x)/sx*sy];if(x<=cr)return[x,0];if(x<=cr+sx)return[cr,(x-cr)/sx*sy];return[x-sx,sy]};
 const headAt=X=>{const[xo,dy]=sect(X);let i=0,d=1e9;PC.forEach((p,k)=>{if(Math.abs(p-xo)<d){d=Math.abs(p-xo);i=k}});return{i,dx:X-PC[i],dy}};
-const cvx=x=>540+K*(x-540),cvy=y=>YC+K*y;
+const onPage=(x,y)=>[AF[0]*x+AF[1]*y+AF[2],AF[3]*x+AF[4]*y+AF[5]];
 // the cable: from the clamp on the head to a bend, and back along the carriage to its fixed end in the middle
 const CB=WD.cable,cyU=x=>{const[xo,dy]=sect(x);return CB.y+CB.tilt*(xo-CB.x)+dy};
 let cbuf=null,cvao=null,cdata=new Float32Array(3*400);
-const cable=(X,i)=>{const v=[],runs=[];let n=0;const put=(x,y,s)=>{v.push(cvx(x),cvy(y),s);n++};
+const cable=(X,i)=>{const v=[],runs=[];let n=0;const put=(x,y,s)=>{v.push(...onPage(x,y),s);n++};
  const run=(f)=>{const a=n;f();if(n>a)runs.push([a,n-a])};
  const strand=(x0,x1,off,s0,s1)=>{if(x1-x0<1)return;run(()=>{const k=Math.max(2,Math.ceil((x1-x0)/14));for(let j=0;j<=k;j++){const x=x0+(x1-x0)*j/k,y=cyU(x)+off;put(x,y-CB.w/2,s0);put(x,y+CB.w/2,s1)}})};
  const cl=X-WD.head[i][0]+WD.head[i][1],cr=cl+34,U=Math.max((CB.len+X+CB.anchor)/2,cr+16),R=(CB.gap+CB.w)/2,yc=cyU(U)+CB.gap/2;
@@ -190,18 +184,18 @@ const screen=()=>{const p=ph==='print'?Math.min(100,Math.round((act.row-LEAD+BAN
  gl.bindTexture(gl.TEXTURE_2D,scr);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sc)};
 /* ---- drawing ---- */
 const bind=(P,l)=>{gl.useProgram(P.p);l.forEach(([n,t],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(P.u[n],i)});gl.activeTexture(gl.TEXTURE0)};
-const rect=(t,r,s,solid)=>{bind(RECT,[['a',t]]);gl.uniform4fv(RECT.u.r,r);gl.uniform4fv(RECT.u.s,s);gl.uniform1f(RECT.u.k,solid?1:0);gl.bindVertexArray(q1.v);gl.drawArrays(gl.TRIANGLES,0,6)};
+const ID=[1,0,0,0,1,0],rect=(t,r,s,solid,a=ID)=>{bind(RECT,[['a',t]]);gl.uniform3f(RECT.u.ax,a[0],a[1],a[2]);gl.uniform3f(RECT.u.ay,a[3],a[4],a[5]);gl.uniform4fv(RECT.u.r,r);gl.uniform4fv(RECT.u.s,s);gl.uniform1f(RECT.u.k,solid?1:0);gl.bindVertexArray(q1.v);gl.drawArrays(gl.TRIANGLES,0,6)};
 const draw=()=>{const vw=cv.width,vh=cv.height,oy=0;gl.disable(gl.DEPTH_TEST);screen();
  gl.disable(gl.BLEND);gl.viewport(0,0,vw,vh);rect(T.plate,[0,0,W,FULL],[0,0,1,1],1);gl.enable(gl.BLEND);
  gl.blendFunc(gl.ONE,gl.ONE);bind(QUAD,[['a',scr]]);gl.uniformMatrix4fv(QUAD.u.m,false,flat);gl.uniform3fv(QUAD.u['c[0]']||QUAD.u.c,D.scr.flat());gl.bindVertexArray(q1.v);gl.drawArrays(gl.TRIANGLES,0,6);
  const all=[...sheets,act];
- const geo=(P,s,e,len)=>{gl.uniformMatrix4fv(P.u.m,false,flat);gl.uniform2f(P.u.e,e,len);gl.uniform1f(P.u.cu,s.cu);gl.uniform1f(P.u.bl,0);gl.uniform4fv(P.u.ct,calmC);gl.uniform4fv(P.u.tr,calmT);gl.uniform2f(P.u.kn,s.k1,9);if(P.u.gp)gl.uniform1f(P.u.gp,0);gl.uniform4fv(P.u.dp,DP);gl.uniform3f(P.u.vp,vw,vh,oy);gl.uniform2f(P.u.mr,WD.mask[0],WD.mask[1]);if(P.u.lq)gl.uniform2f(P.u.lq,WD.light[0],WD.light[1])};
- const fr=all[0];gl.blendFunc(gl.DST_COLOR,gl.ZERO);bind(SHAD,[['k',T.mask]]);geo(SHAD,fr,fr.e,3.05-fr.e);gl.bindVertexArray(qg.v);gl.drawArrays(gl.TRIANGLES,0,qg.n);
+ const geo=(P,s,e,len)=>{gl.uniformMatrix4fv(P.u.m,false,flat);gl.uniform2f(P.u.e,e,len);gl.uniform1f(P.u.cu,s.cu);gl.uniform1f(P.u.bl,0);gl.uniform4fv(P.u.ct,calmC);gl.uniform4fv(P.u.tr,calmT);gl.uniform2f(P.u.kn,s.k1,9);if(P.u.gp)gl.uniform1f(P.u.gp,0);gl.uniform3f(P.u.vp,vw,vh,oy);gl.uniform2f(P.u.mr,WD.mask[0],WD.mask[1]);if(P.u.lq)gl.uniform2f(P.u.lq,WD.light[0],WD.light[1])};
+ const fr=all[0];gl.blendFunc(gl.DST_COLOR,gl.ZERO);bind(SHAD,[['k',T.mask]]);geo(SHAD,fr,fr.e,3.05-fr.e);gl.bindVertexArray(q1.v);gl.drawArrays(gl.TRIANGLES,0,6);
  for(const s of all){gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);const g=s.pg||blank;bind(SHEET,[['art',g.a],['gold',g.g],['L',T.L],['G',T.G],['fb',T.fib],['fg',T.figo],['lut',T.lut],['k',T.mask]]);geo(SHEET,s,s.e,s===act?3.05-s.e:s.len);gl.uniform1f(SHEET.u.fr,s===fr?1:0);gl.uniform2f(SHEET.u.sc,D.sL,D.sG);gl.uniform1f(SHEET.u.ph,s.pg?s.pg.h:0);
   const live=s===act&&ph==='print';gl.uniform4f(SHEET.u.pr,live?s.row:99,RX[hf()],dir,live&&!(feed&&feed.t<TURN)?BAND:0);gl.bindVertexArray(qg.v);gl.drawArrays(gl.TRIANGLES,0,qg.n)}
  const X=HX[hf()],h=headAt(X),i=h.i,c=i%8,r=i>>3;
- gl.blendFunc(gl.DST_COLOR,gl.SRC_COLOR);rect(T.shad,[cvx(60+h.dx),cvy(470+h.dy),940*K,540*K],[(c+D.pad/2)/8,(r+D.pad/2)/7,(1-D.pad)/8,(1-D.pad)/7],1);
- gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);const[hx,hy,hw,hh]=D.hb[i];rect(T.heads,[cvx(hx+h.dx),cvy(hy+h.dy),hw*K,hh*K],[c*D.cw/D.aw,r*D.ch/D.ah,hw/D.aw,hh/D.ah],0);
+ gl.blendFunc(gl.DST_COLOR,gl.SRC_COLOR);rect(T.shad,[60+h.dx,470+h.dy,940,540],[(c+D.pad/2)/8,(r+D.pad/2)/7,(1-D.pad)/8,(1-D.pad)/7],1,AF);
+ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);const[hx,hy,hw,hh]=D.hb[i];rect(T.heads,[hx+h.dx,hy+h.dy,hw,hh],[c*D.cw/D.aw,r*D.ch/D.ah,hw/D.aw,hh/D.ah],0,AF);
  cable(X,i);
 };
 let dirty=2,half=false,odd=0,ready=false;
