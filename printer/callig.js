@@ -102,10 +102,10 @@ const ring=(x,r,o={})=>{const W=o.w??2.6;line(x,arc(C,C,r,0,Math.PI*2,120),W,{a:
 
 /* ---- the name: written by the calligrapher, ink pooling a little at the ends ---- */
 const clean=n=>{const s=String(n||'').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} ]/gu,'').replace(/\s+/g,' ').trim();return s};
-const write=(x,name,k,maxW,cy)=>{const fam=FAM[k],ar=/[\u0600-\u06ff]/.test(name);let fs=k?250:220,lines=[name];x.textAlign='center';x.textBaseline='alphabetic';x.direction=ar?'rtl':'ltr';
+const write=(x,name,k,maxW,cy,f0)=>{const fam=FAM[k],ar=/[\u0600-\u06ff]/.test(name);let fs=f0||(k?250:220),lines=[name];x.textAlign='center';x.textBaseline='alphabetic';x.direction=ar?'rtl':'ltr';
  const fit=()=>{x.font=`${fs}px ${fam}, serif`;return Math.max(...lines.map(l=>x.measureText(l).width))};
  while(fit()>maxW&&fs>60)fs*=.95;
- if(fs<130&&name.includes(' ')){const w=name.split(' ');let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),d=Math.abs(a.length-b.length);if(!best||d<best[0])best=[d,[a,b]]}lines=best[1];fs=k?220:190;while(fit()>maxW&&fs>60)fs*=.95}
+ if(!f0&&fs<130&&name.includes(' ')){const w=name.split(' ');let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),d=Math.abs(a.length-b.length);if(!best||d<best[0])best=[d,[a,b]]}lines=best[1];fs=k?220:190;while(fit()>maxW&&fs>60)fs*=.95}
  const ms=lines.map(l=>x.measureText(l)),asc=ms.map(m=>m.actualBoundingBoxAscent||fs*.7),dsc=ms.map(m=>m.actualBoundingBoxDescent||fs*.3),gap=fs*.12,tot=asc.reduce((a,b)=>a+b)+dsc.reduce((a,b)=>a+b)+gap*(lines.length-1),top=cy-tot/2;
  // the text goes on a sheet of its own first, then onto the page with the tremor of a hand
  const t=document.createElement('canvas');t.width=S;t.height=S;const y=t.getContext('2d');y.font=x.font;y.textAlign='center';y.direction=x.direction;y.fillStyle=INK;
@@ -122,11 +122,11 @@ const sheet=(k,name,id)=>{seed([...String(id||name)].reduce((a,c)=>a*31+c.charCo
   for(const s of[-1,1])line(x,bez([C,t.top-50],[C+s*40,t.top-75],[C+s*90,t.top-40],[C+s*130,t.top-58],18),3,{a:.15,b:.5});x.save();x.translate(C,t.top-56);x.rotate(Math.PI/4);x.fillRect(-6,-6,12,12);x.restore();
   line(x,arc(C,C,470,0,Math.PI*2,140),2.4,{a:.01,b:.01,m:.85})}
  else{wreath(x,440,{top:k===2?.78:.55});
-  const t=write(x,nm,k,610,k===2?C+40:C-10);
+  const t=write(x,nm,k,610,k===2?C+40:C-10),top=t.top-20;
   // roses where the branches meet; the big gift gets two buds beside the rose
   rose(x,C,S-170,86,R(-.12,.12));
   if(k===2){for(const s of[-1,1]){const a=Math.PI/2+s*.62;rose(x,C+430*Math.cos(a),C+430*Math.sin(a),52,-s*.62+R(-.08,.08),{w:2.8,sepal:false})}crown(x,C,Math.max(120,t.top-150),250);ring(x,500)}
-  else{for(const s of[-1,1]){line(x,bez([C,t.top-60],[C+s*30,t.top-90],[C+s*70,t.top-50],[C+s*105,t.top-72],16),3,{a:.15,b:.5});dot(x,C+s*118,t.top-74,4)}dot(x,C,t.top-62,6)}}
+  else{for(const s of[-1,1]){line(x,bez([C,top-40],[C+s*30,top-70],[C+s*70,top-30],[C+s*105,top-52],16),3,{a:.15,b:.5});dot(x,C+s*118,top-54,4)}dot(x,C,top-42,6)}}
  return{h:3,c,g:null}};
 
 window.CAL={sheet,load};

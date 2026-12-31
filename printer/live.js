@@ -5,7 +5,7 @@ const local=/^(localhost|127\.)/.test(location.hostname),Q=new URLSearchParams(l
 const box=$('#ph'),pill=$('#phP'),dot=$('#phD');
 let user=LS.get('sd_user')||'manadeeb.ksa',key=LS.get('sd_key'),ws=null,timer=0,run=0,gap=0,fails=0,hid=0,everLive=false,lastMsg=0,demo=0;$('#phU').value=user;$('#phK').value=key;
 /* الخط العربي: يتذكره الجوال، ويشتغل من أول ورقة بعد ما ينضغط */
-const cal=$('#phC');cal.checked=LS.get('pr_callig')==='1';const setCal=()=>{LS.set('pr_callig',cal.checked?'1':'');const p=P();if(!p)return;p.callig(cal.checked);p.namer(j=>cal.checked&&said(j.id));p.tips(cal.checked?['اكتب اسمك في التعليقات','الداعم يكتب له الخطاط بالديواني']:[])};cal.onchange=setCal;addEventListener('printer-ready',setCal);
+const cal=$('#phC');cal.checked=LS.get('pr_callig')==='1';const setCal=()=>{LS.set('pr_callig',cal.checked?'1':'');const p=P();if(!p)return;p.callig(cal.checked);p.namer(j=>cal.checked&&said(j.id));p.tips(cal.checked?['اكتب اسمك في التعليقات','مثل: اسمي محمد']:[])};cal.onchange=setCal;addEventListener('printer-ready',setCal);
 /* الاسم اللي ينكتب بالخط العربي: من تعليق الشخص نفسه. "اسمي محمد" أو "اكتب محمد" أوضح شي، وتعليق قصير كله اسم يمشي بعد.
    السلام والترحيب والضحك ما تنحسب. ولو ما كتب شي، ينكتب اسم حسابه */
 const names=new Map(),ASK=/^(?:(?:لو\s*سمحت|الله\s*يخليك|تكفى|تكفون|ممكن)\s*)?(?:(?:(?:(?:اكتب|ارسم|سو)(?:ي|وا)?(?:\s*(?:لي|لنا))?|ابي|أبي|ابغى|أبغى|ودي)\s*)?(?:اسمي|اسم)(?:\s*هو)?|(?:اكتب|ارسم)(?:ي|وا)?(?:\s*(?:لي|لنا))?|my\s+name\s+is)(?![\p{L}])[\s:：\-ـ]*/iu;
@@ -15,7 +15,7 @@ const heard=(u,text)=>{const id=uid(u);if(id==='?')return;let t=String(text||'')
  const asked=ASK.test(t);if(asked)t=t.replace(ASK,'');t=t.replace(/[^\p{L}\p{M}\s]/gu,' ').replace(/\s+/g,' ').trim();
  if(!t||[...t].length>24||t.split(' ').length>(asked?5:3)||!asked&&NOT.test(t))return;const o=names.get(id);if(o&&o.asked&&!asked&&Date.now()-o.t<9e5)return;   // "اسمي ..." stays until they say it again
  names.set(id,{name:t,t:Date.now(),asked});if(names.size>3000)names.delete(names.keys().next().value);if(cal.checked)note(`${who(u)}: اسمه ${t}`);for(const q of waitName)if(q.id===id){q.ready=true;waitName.delete(q)}};
-const waitName=new Set();
+const waitName=new Set(),go=q=>{if(!cal.checked||said(q.id)){q.ready=true;return}waitName.add(q);setTimeout(()=>{q.ready=true;waitName.delete(q)},15000)};   // with the calligraphy on, everyone gets 15 s to write the name; the machine prints the others meanwhile
 const log=[],note=t=>{log.unshift(t);log.length=Math.min(log.length,8);if(!box.hidden)feed()};
 const feed=()=>{const l=$('#phL');l.textContent='';if(!log.length)return;const b=document.createElement('b');b.textContent='آخر ما وصل';l.append(b);for(const t of log){const s=document.createElement('span');s.dir='auto';s.textContent=t;l.append(s)}};
 let pt=0;const say=(t,cls,ms)=>{clearTimeout(pt);pill.textContent=t;pill.className=(cls||'')+' on';if(ms)pt=setTimeout(()=>pill.classList.remove('on'),ms)},mark=c=>{dot.className=c};
@@ -27,11 +27,11 @@ const one=(src,ms)=>new Promise((ok,no)=>{const i=new Image;let t=setTimeout(()=
 const stat={d:0,v:0,x:0},cache=new Map();
 const fetchPic=async l=>{for(const u of l.slice(0,2))try{const i=await one(u,2500);stat.d++;return i}catch(e){}for(const u of l.slice(0,2))try{const i=await one(VIA+'?w=480&h=480&fit=inside&output=png&url='+encodeURIComponent(u),4000);stat.v++;return i}catch(e){}stat.x++;return null};
 const pic=(k,l)=>{if(!l.length)return Promise.resolve(null);if(!cache.has(k)){const p=fetchPic(l);cache.set(k,p);p.then(i=>{if(!i)cache.delete(k)});if(cache.size>140)cache.delete(cache.keys().next().value)}return cache.get(k)};
-const print=(j,a,b)=>{const q=P().add(j);if(!q){return}if(q!==j)return;Promise.all([a,b]).then(([x,y])=>{q.pic=x;q.gift=y;if(!cal.checked||said(q.id)){q.ready=true;return}waitName.add(q);setTimeout(()=>{q.ready=true;waitName.delete(q)},15000)})};   // with the calligraphy on, a supporter gets 15 s to write the name
+const print=(j,a,b)=>{const q=P().add(j);if(!q){return}if(q!==j)return;Promise.all([a,b]).then(([x,y])=>{q.pic=x;q.gift=y;go(q)})};
 /* كل من ظهر في البث: دخل أو علّق أو كبس أو تابع أو أرسل. منهم بس تختار الماكينة وقت الهدوء */
 const crowd=new Map(),face=u=>urls(u.profilePictureMedium,u.profilePictureLarge,u.profilePicture,u.avatarMedium,u.avatarThumb);
 const meet=u=>{const id=uid(u);if(id==='?'||!(u.nickname||u.uniqueId||u.displayId))return id;const c=crowd.get(id);if(c){if(face(u).length)c.u=u}else{crowd.set(id,{u,n:0,at:0});if(crowd.size>500)crowd.delete(crowd.keys().next().value)}stay(id,u);return id};
-const sheet=(u,why,say)=>{const id=uid(u),name=who(u),j={id,name,why,say},ok=P().add(j)===j;if(ok){const c=crowd.get(id);if(c){c.n++;c.at=Date.now()}pic('u'+id,face(u)).then(x=>{j.pic=x;j.ready=true})}return ok};
+const sheet=(u,why,say)=>{const id=uid(u),name=who(u),j={id,name,why,say},ok=P().add(j)===j;if(ok){const c=crowd.get(id);if(c){c.n++;c.at=Date.now()}pic('u'+id,face(u)).then(x=>{j.pic=x;go(j)})}return ok};
 /* اللي ينطبع: الداعم (هدية) قبل الكل، بعده المتابع الجديد، بعده اللي كبس 50 مرة، وآخرهم الترحيب باللي يدخل البث.
    التعليقات ووقت الهدوء والفعاليات (هويتي، جوازي، إهداء، شاي ولا قهوة، العائلة) ما تنطبع. EXTRA=true يرجعها */
 const EXTRA=false;
