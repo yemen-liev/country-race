@@ -102,12 +102,24 @@ const garland=(x,o={})=>{const W=o.w??3.2,r=400,cy=C+30;
 
 
 /* ---- one square ---- */
-const sheet=(k,name,id)=>{seed([...String(id||name)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));
+const sheet=(k,name,id,luck)=>{seed([...String(id||name)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));
  const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='#f7f4ec';x.fillRect(0,0,S,S);x.fillStyle=INK;x.strokeStyle=INK;
  let nm=clean(name);if(!nm)nm=k?'داعم':'متابع';
+ if(luck){fortune(x,k,nm,luck);return{h:3,c,g:null}}
  // everyone gets the same sheet: the full garland of roses, and a crown over the name
  const f=garland(x,{rich:true,w:3.4}),t=write(x,nm,k,f.maxW,f.cy+40);crown(x,C,Math.max(150,t.top-120),210);
  return{h:3,c,g:null}};
+
+/* ---- "حظك اليوم": for a rose. The heading, the name, and the day's luck under it, inside the roses ---- */
+const fortune=(x,k,nm,luck)=>{garland(x,{rich:true,w:3.4});x.fillStyle=INK;x.textAlign='center';x.direction='rtl';x.textBaseline='alphabetic';
+ x.font='66px Ruqaa, serif';const HY=262;x.fillText('حظك اليوم',C,HY);const hw=x.measureText('حظك اليوم').width/2;
+ for(const s of[-1,1]){line(x,bez([C+s*(hw+18),HY-22],[C+s*(hw+46),HY-36],[C+s*(hw+74),HY-8],[C+s*(hw+104),HY-24],16),3,{a:.15,b:.5});dot(x,C+s*(hw+116),HY-25,4)}
+ const t=write(x,nm,k,520,392,140);
+ // the luck: wrapped to the space inside the roses, three lines at most
+ let fs=62,L=[];const wrap=()=>{x.font=`${fs}px Ruqaa, serif`;L=[];let cur='';for(const w of String(luck).split(/\s+/)){const tr=cur?cur+' '+w:w;if(x.measureText(tr).width>540&&cur){L.push(cur);cur=w}else cur=tr}if(cur)L.push(cur)};
+ wrap();while(L.length>3&&fs>38){fs-=3;wrap()}
+ const dv=Math.max(t.bot+34,470);line(x,bez([C-160,dv],[C-55,dv-10],[C+55,dv+10],[C+160,dv],18),2.6,{a:.2,b:.2});dot(x,C,dv,4.5);
+ const lh=fs*1.42,y0=dv+fs+26;L.forEach((l,i)=>x.fillText(l,C,y0+i*lh))};
 
 window.CAL={sheet,load};
 })();
