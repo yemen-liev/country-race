@@ -105,9 +105,8 @@ const garland=(x,o={})=>{const W=o.w??3.2,r=400,cy=C+30;
 const sheet=(k,name,id)=>{seed([...String(id||name)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));
  const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='#f7f4ec';x.fillRect(0,0,S,S);x.fillStyle=INK;x.strokeStyle=INK;
  let nm=clean(name);if(!nm)nm=k?'داعم':'متابع';
- const f=garland(x,{rich:k>0,w:k?3.4:3.2});
- // the big gift: a crown over the name
- const t=write(x,nm,k,f.maxW,k===2?f.cy+40:f.cy);if(k===2)crown(x,C,Math.max(150,t.top-120),210);
+ // everyone gets the same sheet: the full garland of roses, and a crown over the name
+ const f=garland(x,{rich:true,w:3.4}),t=write(x,nm,k,f.maxW,f.cy+40);crown(x,C,Math.max(150,t.top-120),210);
  return{h:3,c,g:null}};
 
 window.CAL={sheet,load};
