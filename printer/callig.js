@@ -77,29 +77,6 @@ const crown=(x,cx,cy,w,o={})=>{const W=o.w??3.6,h=w*.62,L=cx-w/2,Rr=cx+w/2,bt=cy
  for(let i=0;i<5;i++){const t=tip[i],k=i<2?9:i===2?7:5;for(let j=0;j<k;j++){const u=(j+1)/(k+1),xx=t[0]-w*.07+w*.14*u,y0=t[1]+h*(.18+.1*Math.abs(u-.5)),y1=bb-W*1.5;if(y1-y0>8)line(x,[[xx,y0],[xx+1,y1]],W*.32*(1.3-u*.6),{a:.3,b:.3,k:.4})}}
  for(let j=0;j<10;j++){const xx=L+w*.03+j*w*.011;line(x,[[xx,bb+W*1.2],[xx+.5,bt-W*1.2]],W*.3,{a:.3,b:.3,k:.3})}};
 
-/* ---- the scroll beside the name: a stem that rolls into a spiral, with leaves and a dot ---- */
-const scroll=(x,ox,oy,s,fx,o={})=>{const W=(o.w??3.2),T=P=>tf(P,ox,oy,s,0,fx);
- const main=bez([0,0],[.25,-.05],[.45,.12],[.62,.05],20);const sp=[];for(let i=0;i<=40;i++){const t=i/40,a=Math.PI*(1.1+2.3*t),q=.17*(1-.78*t);sp.push([.66+q*Math.cos(a)*-1,.0+q*Math.sin(a)*-1])}
- line(x,T(main.concat(sp.slice(1))),W*1.15,{a:.06,b:.3});
- line(x,T(bez([.2,-.02],[.28,-.18],[.42,-.24],[.52,-.2],14)),W*.75,{a:.1,b:.5});
- leaf(x,...T([[.33,.05]])[0],fx>0?.85:Math.PI-.85,s*.2,s*.06,{w:W*.7,fx:1,shade:false});
- leaf(x,...T([[.46,-.21]])[0],fx>0?-.35:Math.PI+.35,s*.15,s*.05,{w:W*.6,fx:1,shade:false});
- dot(x,...T([[.08,.1]])[0],W*1.1);dot(x,...T([[.15,.15]])[0],W*.7)};
-
-/* ---- a wreath of leaves, the two branches meeting under the name ---- */
-const wreath=(x,r,o={})=>{const W=o.w??3.2,top=o.top??.62;
- for(const s of[-1,1]){const P=[];const a0=Math.PI/2+s*.16,a1=Math.PI/2+s*(Math.PI-top);for(let i=0;i<=60;i++){const t=i/60,a=a0+(a1-a0)*t,q=r*(1-.025*Math.sin(t*Math.PI));P.push([C+q*Math.cos(a),C+q*Math.sin(a)])}
-  line(x,P,W*1.15,{a:.05,b:.25,m:.4});
-  const n=11;for(let i=0;i<n;i++){const t=(i+.6)/n,a=a0+(a1-a0)*t,q=r*(1-.025*Math.sin(t*Math.PI)),px=C+q*Math.cos(a),py=C+q*Math.sin(a),tg=a+s*Math.PI/2,L=r*.15*(1-.35*t);
-   for(const side of[-1,1]){const an=tg+side*.55*s*-1;leaf(x,px,py,an,L,L*.32,{w:W*.75,fx:1})}
-   if(i%3===1)dot(x,px+Math.cos(a)*r*.06,py+Math.sin(a)*r*.06,W*1.3)}}};
-
-/* ---- small ornaments ---- */
-const rule=(x,cx,cy,w,o={})=>{const W=o.w??3;for(const s of[-1,1]){line(x,bez([cx+s*w*.08,cy],[cx+s*w*.25,cy-6],[cx+s*w*.38,cy+5],[cx+s*w*.5,cy],16),W,{a:.1,b:.6});dot(x,cx+s*w*.56,cy,W*.9)}
- const d=W*4;line(x,[[cx,cy-d],[cx+d*.8,cy],[cx,cy+d],[cx-d*.8,cy],[cx,cy-d]],W*.8,{a:.02,b:.02,m:.9});dot(x,cx,cy,W*.8)};
-const ring=(x,r,o={})=>{const W=o.w??2.6;line(x,arc(C,C,r,0,Math.PI*2,120),W,{a:.01,b:.01,m:.85});line(x,arc(C,C,r-W*4,0,Math.PI*2,120),W*.5,{a:.01,b:.01,m:.85});
- const n=72;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;dot(x,C+(r-W*2)*Math.cos(a),C+(r-W*2)*Math.sin(a),W*(i%6?.38:.8))}};
-
 /* ---- the name: written by the calligrapher, ink pooling a little at the ends ---- */
 const clean=n=>{const s=String(n||'').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} ]/gu,'').replace(/\s+/g,' ').trim();return s};
 const write=(x,name,k,maxW,cy,f0)=>{const fam=FAM[k],ar=/[\u0600-\u06ff]/.test(name);let fs=f0||(k?250:220),lines=[name];x.textAlign='center';x.textBaseline='alphabetic';x.direction=ar?'rtl':'ltr';
@@ -113,20 +90,24 @@ const write=(x,name,k,maxW,cy,f0)=>{const fam=FAM[k],ar=/[\u0600-\u06ff]/.test(n
  const ph=R(0,6),ph2=R(0,6);for(let r=0;r<S;r+=4){const dx=.9*Math.sin(r*.021+ph)+.5*Math.sin(r*.057+ph2);x.drawImage(t,0,r,S,4,dx,r,S,4)}
  return{top,bot:top+tot,fs,w:fit()}};
 
+/* ---- the frame: a garland of roses from the foot up both sides ---- */
+const garland=(x,o={})=>{const W=o.w??3.2,r=400,cy=C+30;
+ for(const s of[-1,1]){const P=[];for(let i=0;i<=72;i++){const t=i/72,a=Math.PI/2+s*(.2+2.05*t),q=r*(1-.035*Math.sin(t*Math.PI));P.push([C+q*Math.cos(a),cy+q*Math.sin(a)])}
+  line(x,P,W*1.3,{a:.04,b:.35,m:.4});
+  for(let i=3;i<70;i+=3){const t=i/72,[px,py]=P[i],[qx,qy]=P[i+1],tg=Math.atan2(qy-py,qx-px),L=62*(1-.45*t),sd=(i/3)%2?1:-1;leaf(x,px,py,tg+sd*.75,L,L*.36,{w:W*.72})}
+  for(const[i,rr,an]of(o.rich?[[18,46,-s*.5],[38,40,s*.3],[56,32,s*.5]]:[[24,46,-s*.5],[50,36,s*.4]])){const[px,py]=P[i];rose(x,px+Math.cos(Math.atan2(py-cy,px-C))*6,py+Math.sin(Math.atan2(py-cy,px-C))*6,rr,an,{w:2.7,sepal:false})}
+  const e=P[72];rose(x,e[0],e[1],24,s*1.1,{w:2.2,sepal:false})}
+ rose(x,C,cy+r-30,74,0,{w:3});
+ return{maxW:540,cy:C-10}};
+
+
 /* ---- one square ---- */
 const sheet=(k,name,id)=>{seed([...String(id||name)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));
  const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='#f7f4ec';x.fillRect(0,0,S,S);x.fillStyle=INK;x.strokeStyle=INK;
  let nm=clean(name);if(!nm)nm=k?'داعم':'متابع';
- if(k===0){const t=write(x,nm,0,620,C-10),hw=Math.min(310,t.w/2+40);
-  rule(x,C,Math.min(S-170,t.bot+45),300);scroll(x,C-hw,C-20,Math.min(150,C-hw-90),-1);scroll(x,C+hw,C-20,Math.min(150,C-hw-90),1);
-  for(const s of[-1,1])line(x,bez([C,t.top-50],[C+s*40,t.top-75],[C+s*90,t.top-40],[C+s*130,t.top-58],18),3,{a:.15,b:.5});x.save();x.translate(C,t.top-56);x.rotate(Math.PI/4);x.fillRect(-6,-6,12,12);x.restore();
-  line(x,arc(C,C,470,0,Math.PI*2,140),2.4,{a:.01,b:.01,m:.85})}
- else{wreath(x,440,{top:k===2?.78:.55});
-  const t=write(x,nm,k,610,k===2?C+40:C-10),top=t.top-20;
-  // roses where the branches meet; the big gift gets two buds beside the rose
-  rose(x,C,S-170,86,R(-.12,.12));
-  if(k===2){for(const s of[-1,1]){const a=Math.PI/2+s*.62;rose(x,C+430*Math.cos(a),C+430*Math.sin(a),52,-s*.62+R(-.08,.08),{w:2.8,sepal:false})}crown(x,C,Math.max(120,t.top-150),250);ring(x,500)}
-  else{for(const s of[-1,1]){line(x,bez([C,top-40],[C+s*30,top-70],[C+s*70,top-30],[C+s*105,top-52],16),3,{a:.15,b:.5});dot(x,C+s*118,top-54,4)}dot(x,C,top-42,6)}}
+ const f=garland(x,{rich:k>0,w:k?3.4:3.2});
+ // the big gift: a crown over the name
+ const t=write(x,nm,k,f.maxW,k===2?f.cy+40:f.cy);if(k===2)crown(x,C,Math.max(150,t.top-120),210);
  return{h:3,c,g:null}};
 
 window.CAL={sheet,load};
