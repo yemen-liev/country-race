@@ -98,7 +98,7 @@ let tune=null,tuneG=null,stuck=0;
 const build=()=>{ac=new(window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.gain.value=.45;const c=ac.createDynamicsCompressor();c.threshold.value=-13;c.knee.value=10;c.ratio.value=4;c.attack.value=.004;c.release.value=.16;bus.connect(c);c.connect(ac.destination);
  ac.onstatechange=()=>{if(ac.state==='running')stuck=0};
  for(const n of SN)if(!buf[n])raw[n].then(b=>b&&ac.decodeAudioData(b.slice(0),d=>{buf[n]=d},()=>{}))};
-const wake=()=>{try{if(!tune){tune=new Audio('a/s/song.m4a');tune.loop=true;tune.preload='auto';tune.onended=()=>tune.play().catch(()=>{});tune.setAttribute('playsinline','')}if(tune.paused)tune.play().catch(()=>{});
+const wake=()=>{try{if(!tune){tune=new Audio('a/s/song.m4a?v=2');tune.loop=true;tune.preload='auto';tune.onended=()=>tune.play().catch(()=>{});tune.setAttribute('playsinline','')}if(tune.paused)tune.play().catch(()=>{});
  if(!ac)build();if(ac.state!=='running'){if(++stuck>3){stuck=0;const o=ac;halt();build();o.close().catch(()=>{})}ac.resume().catch(()=>{})}}catch(e){}};
 setInterval(()=>{if(document.hidden||!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});if(tune&&tune.paused)tune.play().catch(()=>{})},1500);
 const play=(n,g=1,p0=0,p1=p0,dur=0)=>{window.__log&&window.__log.push([time,n]);if(!ac||ac.state!=='running'||!buf[n]||document.hidden)return;const t=ac.currentTime,s=ac.createBufferSource(),v=ac.createGain(),L=dur||buf[n].duration;s.buffer=buf[n];s.playbackRate.value=.985+Math.random()*.03;v.gain.setValueAtTime(g*(.94+Math.random()*.12),t);
