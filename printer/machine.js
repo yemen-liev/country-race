@@ -115,6 +115,7 @@ const pass=(g=1)=>{const s=S(),i=nS++;if(s.loop){if(g===1){run();if(bed&&bed.p)b
 const feedS=()=>{const s=S();if(s.loop){run();return}play(s.k==='w'?pick('f',5):s.k+'_f'+Math.floor(Math.random()*s.f),1,.35*dir)};
 const outS=d=>{halt();play(S().k==='w'?'load':S().k+'_e',1,0,0,d)};
 /* ---- machine ---- */
+let callig=false;   // the names in Arabic calligraphy, with ink drawings round them (callig.js), instead of the photo cards
 let did=[],blank,sheets=[],act,queue=[],ph='idle',f=0,dir=1,feed=null,time=0,cnt=0,pct=-1,scr;
 const rnd=(a,b)=>a+Math.random()*(b-a),calmT=[1,0,0,0],calmC=[0,0,0,0];
 // the paper is one strip: every page is a piece of it, joined to the one before; they all move together when the machine feeds
@@ -133,7 +134,7 @@ const tick=()=>{
  if(time%60===0)queue=queue.filter(q=>q.why!=='hi'||time-q.t0<7200);   // a welcome that waited two minutes is dropped: they may have left
  let nx=-1;if(ph==='idle'&&queue.length){nx=queue.findIndex(q=>q.ready);if(nx>0&&!rank(queue[0])&&time-queue[0].t0<360)nx=-1}   // a gift whose picture is still coming keeps its turn
  let mate=-1;if(nx>=0){mate=queue.findIndex((q,i)=>i!==nx&&q.ready);if(mate<0&&time-queue[nx].t0<PAIR&&!fast())nx=-1}   // two on every sheet: one alone waits a moment for company
- if(nx>=0){const L=[queue[nx]];if(mate>=0)L.push(queue[mate]);queue=queue.filter(q=>!L.includes(q));act.pg=page(L.map(j=>j.paint?own(j):art(kind(j),j.name,j.pic,j.gift,j.n,j.say)));act.k=Math.max(...L.map(kind));
+ if(nx>=0){const L=[queue[nx]];if(mate>=0)L.push(queue[mate]);queue=queue.filter(q=>!L.includes(q));act.pg=page(L.map(j=>j.paint?own(j):callig&&window.CAL?CAL.sheet(kind(j),j.name,j.id):art(kind(j),j.name,j.pic,j.gift,j.n,j.say)));act.k=Math.max(...L.map(kind));
   for(const j of L){j.done=true;did.push([j.why||(j.n?'gift':'follow'),j.name])}while(did.length>200)did.shift();act.full=act.pg.h+LEAD+TAIL;act.row=LEAD;ph='print';say();pass()}
  const sp=fast()?2:1;
  for(let z=0;z<sp;z++){
@@ -204,7 +205,7 @@ const size=()=>{const w=$('st').clientWidth,h=$('st').clientHeight,z=Math.max(w/
 let last=0,acc=0,hold=false;
 const moving=()=>ph!=='idle';
 const loop=n=>{requestAnimationFrame(loop);if(hold||document.hidden){last=n;return}const d=Math.min(.1,(n-last)/1e3||0);last=n;acc+=d*60;let k=Math.min(6,Math.floor(acc+.02));acc-=k;const was=moving();while(k-->0)tick();if(tips.length&&(time/210|0)!==tipN){tipN=time/210|0;dirty=2}if(moving()||was)dirty=Math.max(dirty,1);if(half&&(odd^=1))return;if(dirty>0){dirty--;draw()}};
-window.printer={add,wake,half:v=>{half=v},redraw:()=>{dirty=2},pic:n=>I[n],waiting:()=>queue.length,idle:()=>ph==='idle'&&!queue.length,letter,tips:l=>{tips=l},clear:()=>{queue=[]},state:()=>({ph,f,q:queue.map(q=>[q.name,q.n||0,!!q.ready]),sheets:sheets.map(s=>s.k),act:act&&act.k,ready,did:[...did],sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused]}),_:{tick,draw,hold:v=>{hold=v}}};
+window.printer={add,wake,half:v=>{half=v},redraw:()=>{dirty=2},pic:n=>I[n],waiting:()=>queue.length,idle:()=>ph==='idle'&&!queue.length,letter,tips:l=>{tips=l},callig:v=>{callig=!!v},clear:()=>{queue=[]},state:()=>({ph,f,q:queue.map(q=>[q.name,q.n||0,!!q.ready]),sheets:sheets.map(s=>s.k),act:act&&act.k,ready,did:[...did],sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused]}),_:{tick,draw,hold:v=>{hold=v}}};
 Promise.all([...names.map(load),document.fonts.load('800 80px Print','أبو'),document.fonts.load('800 80px Print','Sara')]).then(()=>{
  for(const[k,n,o]of[['plate','w-plate.jpg',{}],['mask','w-mask.png',{}],['L','w-L.webp',{}],['G','w-G.webp',{}],['lut','lut.png',{}],['fib','fib.webp',{rep:1,mip:1}],['figo','figo.webp',{rep:1,mip:1}],['heads','w-heads.webp',{pre:1}],['shad','w-shad.webp',{}]])T[k]=tex(I[n],o);
  scr=tex(sc);const b=document.createElement('canvas');b.width=b.height=2;const x=b.getContext('2d');x.fillRect(0,0,2,2);const z=tex(b);blank={a:z,g:z};const o=document.createElement('canvas');o.width=o.height=2;const ox=o.getContext('2d');ox.fillStyle='#000';ox.fillRect(0,0,2,2);nog=tex(o);act=fresh();size();new ResizeObserver(size).observe($('st'));ready=true;document.fonts.ready.then(()=>{pct=-1;dirty=2});document.fonts.addEventListener?.('loadingdone',()=>{pct=-1;dirty=2});

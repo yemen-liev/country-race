@@ -4,6 +4,8 @@ const $=s=>document.querySelector(s),P=()=>window.printer,LS={get(k){try{return 
 const local=/^(localhost|127\.)/.test(location.hostname),Q=new URLSearchParams(location.search),BASE=local&&Q.get('ws')||'wss://ws.eulerstream.com',VIA=local&&Q.get('via')||'https://wsrv.nl/';
 const box=$('#ph'),pill=$('#phP'),dot=$('#phD');
 let user=LS.get('sd_user')||'manadeeb.ksa',key=LS.get('sd_key'),ws=null,timer=0,run=0,gap=0,fails=0,hid=0,everLive=false,lastMsg=0,demo=0;$('#phU').value=user;$('#phK').value=key;
+/* الخط العربي: يتذكره الجوال، ويشتغل من أول ورقة بعد ما ينضغط */
+const cal=$('#phC');cal.checked=LS.get('pr_callig')==='1';const setCal=()=>{LS.set('pr_callig',cal.checked?'1':'');P()?.callig(cal.checked)};cal.onchange=setCal;addEventListener('printer-ready',setCal);
 const log=[],note=t=>{log.unshift(t);log.length=Math.min(log.length,8);if(!box.hidden)feed()};
 const feed=()=>{const l=$('#phL');l.textContent='';if(!log.length)return;const b=document.createElement('b');b.textContent='آخر ما وصل';l.append(b);for(const t of log){const s=document.createElement('span');s.dir='auto';s.textContent=t;l.append(s)}};
 let pt=0;const say=(t,cls,ms)=>{clearTimeout(pt);pill.textContent=t;pill.className=(cls||'')+' on';if(ms)pt=setTimeout(()=>pill.classList.remove('on'),ms)},mark=c=>{dot.className=c};

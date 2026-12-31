@@ -1,0 +1,9 @@
+خطوط الخط العربي في الماكينة (رخصة SIL Open Font License 1.1: https://openfontlicense.org)
+
+ruqaa.woff2   Aref Ruqaa (الحروف العربية)
+              Copyright 2015-2021 The Aref Ruqaa Project Authors (https://github.com/alif-type/aref-ruqaa),
+              with Reserved Font Name EURM10.
+script.woff2  Great Vibes (للأسماء بالحروف اللاتينية)
+              Copyright 2010 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes)
+
+الملفين مأخوذين كما هم من Google Fonts.
