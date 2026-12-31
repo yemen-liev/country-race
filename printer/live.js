@@ -27,7 +27,7 @@ const heard=(u,text)=>{const id=uid(u);if(id==='?')return;let t=String(text||'')
 const log=[],note=t=>{log.unshift(t);log.length=Math.min(log.length,8);if(!box.hidden)feed()};
 const feed=()=>{const l=$('#phL');l.textContent='';if(!log.length)return;const b=document.createElement('b');b.textContent='آخر ما وصل';l.append(b);for(const t of log){const s=document.createElement('span');s.dir='auto';s.textContent=t;l.append(s)}};
 let pt=0;const say=(t,cls,ms)=>{clearTimeout(pt);pill.textContent=t;pill.className=(cls||'')+' on';if(ms)pt=setTimeout(()=>pill.classList.remove('on'),ms)},mark=c=>{dot.className=c};
-const clean=(s,n=22)=>{s=[...String(s||'').replace(/[\u0000-\u001f\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'').replace(/\s+/g,' ').trim()];return s.length>n?s.slice(0,n-1).join('').trim()+'…':s.join('')};
+const clean=(s,n=22)=>{s=[...String(s||'').replace(/[\u0000-\u001f\u00AD\u034F\u115F\u1160\u17B4\u17B5\u180E\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\u2800\u3164\uFEFF\uFFA0]/g,'').replace(/\s+/g,' ').trim()];return s.length>n?s.slice(0,n-1).join('').trim()+'…':s.join('')};
 const uid=u=>String(u?.userId||u?.id||u?.uniqueId||u?.displayId||u?.nickname||'?'),who=u=>clean(u?.nickname)||clean(u?.uniqueId||u?.displayId)||'مشاهد';
 /* الصور: مباشرة من تيك توك، ولو ما سمحت المتصفح نجيبها عن طريق وسيط صور، ولو ما جت أبد نطبع أول حرف من الاسم */
 const urls=(...im)=>{const o=[];for(const i of im){if(!i)continue;const l=Array.isArray(i)?i:i.url||i.urlList||i.mUrls||i.urls||[];for(const x of Array.isArray(l)?l:[l])if(typeof x==='string'&&/^https:\/\//.test(x)&&!o.includes(x))o.push(x)}return o.sort((a,b)=>/\.heic/i.test(a)-/\.heic/i.test(b))};

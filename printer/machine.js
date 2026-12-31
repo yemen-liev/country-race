@@ -74,7 +74,13 @@ const own=j=>{const H=Math.round(j.h*1024/3),mk=()=>{const c=document.createElem
 const art=(k,name,pic,gift,n,hi)=>{pic=pic||letter(name);if(k&&!gift)gift=box();const f=D.fr[k],s=1024/1800,h=Math.round(f.h*600*s),mk=()=>{const c=document.createElement('canvas');c.width=1024;c.height=h;return c};
  const c=mk(),x=c.getContext('2d');x.fillStyle='#f7f4ec';x.fillRect(0,0,1024,h);const[px,py,r]=f.pic.map(v=>v*s);x.save();x.beginPath();x.arc(px,py,r,0,7);x.clip();const z=Math.max(2*r/pic.width,2*r/pic.height);x.imageSmoothingQuality='high';x.drawImage(pic,px-pic.width*z/2,py-pic.height*z/2,pic.width*z,pic.height*z);x.restore();
  if(f.gold){const m=mk(),y=m.getContext('2d');y.drawImage(I['fr2.webp'],0,0,1024,h);y.globalCompositeOperation='source-in';y.fillStyle='#b98a35';y.fillRect(0,0,1024,h);x.drawImage(m,0,0)}else x.drawImage(I['fr'+k+'.webp'],0,0,1024,h);
- const line=(t,y,fs,max,c)=>{x.fillStyle=c;x.textAlign='center';x.direction=/[\u0600-\u06ff]/.test(t)?'rtl':'ltr';fs*=s;do{x.font=`800 ${fs}px Print,Cairo,Tahoma,sans-serif`;fs*=.95}while(x.measureText(t).width>max*s&&fs>14);x.fillText(t,f.name[0]*s,y*s)};
+ // a name never runs onto the photo: blank padding letters go, the visible ink is measured and centred, and a name still too long ends in "…"
+ const line=(t,y,fs,max,c)=>{t=String(t||'').replace(/[\u00AD\u034F\u115F\u1160\u17B4\u17B5\u180E\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\u2800\u3164\uFEFF\uFFA0]/g,'').replace(/\s+/g,' ').trim();
+  x.fillStyle=c;x.textAlign='center';x.direction=/[\u0600-\u06ff]/.test(t)?'rtl':'ltr';const f0=fs*s,M=max*s;fs=f0;let m;
+  const fit=()=>{x.font=`800 ${fs}px Print,Cairo,Tahoma,sans-serif`;m=x.measureText(t);return Math.max(m.width,(m.actualBoundingBoxLeft||0)+(m.actualBoundingBoxRight||0))};
+  while(fit()>M&&fs>f0*.45)fs*=.95;
+  if(fit()>M){const g=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter().segment(t)].map(v=>v.segment):[...t];let k=g.length;do{k--;t=g.slice(0,k).join('').trim()+'…'}while(k>1&&fit()>M)}
+  const dx=((m.actualBoundingBoxRight||0)-(m.actualBoundingBoxLeft||0))/2;x.fillText(t,f.name[0]*s-(isFinite(dx)?dx:0),y*s)};
  line(name,f.name[1]-(k===2?18:0),[190,250,235][k],[790,1330,1330][k],'#17110d');line(k?'شكرًا لدعمك':hi||'متابع جديد',f.name[1]+[150,184,176][k],[104,122,122][k],[790,1200,1200][k],k===1?'#7a2f2a':'#4a3a2c');
  // the gift and its count, in a small medallion on the rim of the photo
  const an=.72,BX=px+(r+6*s)*Math.cos(an)+44*s,BY=py+(r+6*s)*Math.sin(an)-6*s,BR=178*s;
