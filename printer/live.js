@@ -23,9 +23,9 @@ const heard=(u,text)=>{const id=uid(u);if(id==='?')return;let t=String(text||'')
  t=t.replace(/[^\p{L}\p{M}\s]/gu,' ').replace(/\s+/g,' ').trim();
  if(!asked){const a=t.match(/^(?:انا|أنا)\s+(.+)$/);if(a)t=a[1];if(!isName(t,u))return}
  if(!t||[...t].length>24||t.split(' ').length>(asked?4:3))return;
- // the same person can have another name written once the first sheet is out: a different name, 20 s apart, 5 in a stream at most
- const old=named.get(id);if(old&&P().has(old)){old.name=t;return}if(old&&(norm(old.name)===norm(t)||Date.now()-old.at<2e4||old.k>=5))return;
- const j={id,name:t,why:'name',cal:tier(id),ready:true,at:Date.now(),k:(old?.k||0)+1};if(P().add(j)===j){named.set(id,j);note(`${who(u)}: اسمه ${t}`)}};
+ // each name goes straight into the queue: up to 5 names a person in a stream, the same name only once
+ const o=named.get(id)||{n:new Set(),jobs:[]};if(o.jobs.length>=5||o.n.has(norm(t)))return;
+ const j={id,name:t,why:'name',cal:tier(id),ready:true};if(P().add(j)===j){o.n.add(norm(t));o.jobs.push(j);named.set(id,o);note(`${who(u)}: اسمه ${t}`)}};
 const log=[],note=t=>{log.unshift(t);log.length=Math.min(log.length,8);if(!box.hidden)feed()};
 const feed=()=>{const l=$('#phL');l.textContent='';if(!log.length)return;const b=document.createElement('b');b.textContent='آخر ما وصل';l.append(b);for(const t of log){const s=document.createElement('span');s.dir='auto';s.textContent=t;l.append(s)}};
 let pt=0;const say=(t,cls,ms)=>{clearTimeout(pt);pill.textContent=t;pill.className=(cls||'')+' on';if(ms)pt=setTimeout(()=>pill.classList.remove('on'),ms)},mark=c=>{dot.className=c};
@@ -88,7 +88,7 @@ const KEEP='pr_live',save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({at:
 const restore=()=>{try{const d=JSON.parse(LS.get(KEEP)||'null');if(!d||!(Date.now()-d.at<12e5))return;for(const[s,a]of[[fans,d.f],[came,d.c],[spoke,d.s],[givers,d.g],[inFam,d.m]])for(const x of a||[])s.add(x);for(const[m,a]of[[given,d.i],[shownPass,d.p],[taps,d.k],[wrote,d.r]])for(const[k,v]of a||[])m.set(k,v);for(const[k,t,b,g]of d.w||[])visits.set(k,{t,b:new Set(b),gold:g})}catch(e){}};let back=false;
 const fresh=()=>{for(const s of[fans,came,spoke,taps,crowd,visits,given,givers,wrote,shownPass,inFam,duel.v])s.clear();named.clear();gave.clear();newFam.length=0;duel.on=0;began=taught=0;LS.set(KEEP,'')};
 /* الهدايا المتتالية: ننتظر لين يخلص الشخص، وتطلع ورقة وحدة بالمجموع */
-const open_=new Map(),shut=k=>{const c=open_.get(k);if(!c)return;clearTimeout(c.t);const n=c.n-c.done;c.done=c.n;c.t=setTimeout(()=>open_.delete(k),9e4);if(n<1)return;const u=c.u,id=meet(u),name=who(u);givers.add(id);gave.set(id,Math.max(gave.get(id)||0,n*c.coins));if(named.has(id))named.get(id).cal=tier(id);note(`${name}: ${c.name} ×${n} (${n*c.coins} عملة)`);print({id,name,gid:c.gid,n,coins:c.coins},pic('u'+id,urls(u.profilePictureMedium,u.profilePictureLarge,u.profilePicture,u.avatarMedium,u.avatarThumb)),pic('g'+c.gid,c.im))};
+const open_=new Map(),shut=k=>{const c=open_.get(k);if(!c)return;clearTimeout(c.t);const n=c.n-c.done;c.done=c.n;c.t=setTimeout(()=>open_.delete(k),9e4);if(n<1)return;const u=c.u,id=meet(u),name=who(u);givers.add(id);gave.set(id,Math.max(gave.get(id)||0,n*c.coins));named.get(id)?.jobs.forEach(j=>j.cal=tier(id));note(`${name}: ${c.name} ×${n} (${n*c.coins} عملة)`);print({id,name,gid:c.gid,n,coins:c.coins},pic('u'+id,urls(u.profilePictureMedium,u.profilePictureLarge,u.profilePicture,u.avatarMedium,u.avatarThumb)),pic('g'+c.gid,c.im))};
 const gift=d=>{const g=d.giftDetails||d.gift||{},gid=String(d.giftId||g.id||'0'),type=+(g.giftType||g.type||0),grp=String(d.groupId||'0'),total=Math.max(1,+d.repeatCount||1),combo=type?type===1:!!(g.combo||grp!=='0'),end=!combo||+d.repeatEnd===1||d.repeatEnd===true;
   const k=uid(d.user)+'|'+gid+'|'+(combo?grp:'x'+Math.random());let c=open_.get(k);if(!c||total<c.n&&c.done>=c.n&&!end)c={n:0,done:0,u:d.user,gid,coins:Math.max(1,+g.diamondCount||1),name:g.giftName||g.name||'هدية',im:urls(g.giftImage,g.icon,g.image,g.previewImage)};
   c.n=Math.max(c.n,total);clearTimeout(c.t);open_.set(k,c);if(end)shut(k);else c.t=setTimeout(()=>shut(k),4500)};

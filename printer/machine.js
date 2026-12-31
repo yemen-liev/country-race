@@ -129,8 +129,8 @@ const kind=j=>j.n?j.n*j.coins>50?2:1:0;
 // order on paper: gifts before everyone, then follows, 50 likes, first comments, people who just came in, and last the sheets that only keep the machine busy
 const RANK={like:2,chat:3,name:3,event:3,big:2,show:4,hi:4,idle:5},rank=j=>j.n?0:RANK[j.why]||1,busy=()=>queue.filter(q=>rank(q)<4).length;let tips=[],tipN=0;
 const add=j=>{j.t0=time;const R=rank(j);if(!R){const w=queue.find(q=>q.n&&q.id===j.id&&q.gid===j.gid);if(w){w.n+=j.n;return w}}
- else{const nm=j.why==='name',mine=q=>q.id===j.id&&rank(q)&&(q.why==='name')===nm;   // the name in calligraphy is a sheet of its own: it neither replaces nor is replaced by the person's other sheets
-  if(queue.some(q=>mine(q)&&rank(q)<=R))return null;queue=queue.filter(q=>!mine(q));if(queue.filter(q=>rank(q)===R).length>=(R===3?40:20))return null}   // one person never waits twice for the same kind of sheet
+ else{const nm=j.why==='name',mine=q=>q.id===j.id&&rank(q)&&(q.why==='name')===nm;   // the name in calligraphy is a sheet of its own: it neither replaces nor is replaced by the person's other sheets, and one person may have several (live.js keeps it to 5)
+  if(!nm){if(queue.some(q=>mine(q)&&rank(q)<=R))return null;queue=queue.filter(q=>!mine(q))}if(queue.filter(q=>rank(q)===R).length>=(R===3?40:20))return null}   // one person never waits twice for the same kind of sheet
  let i=queue.findIndex(q=>rank(q)>R);if(i<0)i=queue.length;queue.splice(i,0,j);return j};
 const say=()=>{};
 const ez=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
@@ -211,7 +211,7 @@ const size=()=>{const w=$('st').clientWidth,h=$('st').clientHeight,z=Math.max(w/
 let last=0,acc=0,hold=false;
 const moving=()=>ph!=='idle';
 const loop=n=>{requestAnimationFrame(loop);if(hold||document.hidden){last=n;return}const d=Math.min(.1,(n-last)/1e3||0);last=n;acc+=d*60;let k=Math.min(6,Math.floor(acc+.02));acc-=k;const was=moving();while(k-->0)tick();if(tips.length&&(time/210|0)!==tipN){tipN=time/210|0;dirty=2}if(moving()||was)dirty=Math.max(dirty,1);if(half&&(odd^=1))return;if(dirty>0){dirty--;draw()}};
-window.printer={add,wake,half:v=>{half=v},redraw:()=>{dirty=2},pic:n=>I[n],waiting:()=>queue.length,has:j=>queue.includes(j),idle:()=>ph==='idle'&&!queue.length,letter,tips:l=>{tips=l},clear:()=>{queue=[]},state:()=>({ph,f,q:queue.map(q=>[q.name,q.n||0,!!q.ready]),sheets:sheets.map(s=>s.k),act:act&&act.k,ready,did:[...did],sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused]}),_:{tick,draw,hold:v=>{hold=v}}};
+window.printer={add,wake,half:v=>{half=v},redraw:()=>{dirty=2},pic:n=>I[n],waiting:()=>queue.length,idle:()=>ph==='idle'&&!queue.length,letter,tips:l=>{tips=l},clear:()=>{queue=[]},state:()=>({ph,f,q:queue.map(q=>[q.name,q.n||0,!!q.ready]),sheets:sheets.map(s=>s.k),act:act&&act.k,ready,did:[...did],sound:[ac&&ac.state,Object.keys(buf).length,!!tune&&!tune.paused]}),_:{tick,draw,hold:v=>{hold=v}}};
 Promise.all([...names.map(load),document.fonts.load('800 80px Print','أبو'),document.fonts.load('800 80px Print','Sara')]).then(()=>{
  for(const[k,n,o]of[['plate','w-plate.jpg',{}],['mask','w-mask.png',{}],['L','w-L.webp',{}],['G','w-G.webp',{}],['lut','lut.png',{}],['fib','fib.webp',{rep:1,mip:1}],['figo','figo.webp',{rep:1,mip:1}],['heads','w-heads.webp',{pre:1}],['shad','w-shad.webp',{}]])T[k]=tex(I[n],o);
  scr=tex(sc);const b=document.createElement('canvas');b.width=b.height=2;const x=b.getContext('2d');x.fillRect(0,0,2,2);const z=tex(b);blank={a:z,g:z};const o=document.createElement('canvas');o.width=o.height=2;const ox=o.getContext('2d');ox.fillStyle='#000';ox.fillRect(0,0,2,2);nog=tex(o);act=fresh();size();new ResizeObserver(size).observe($('st'));ready=true;document.fonts.ready.then(()=>{pct=-1;dirty=2});document.fonts.addEventListener?.('loadingdone',()=>{pct=-1;dirty=2});
