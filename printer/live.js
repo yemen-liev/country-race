@@ -5,7 +5,17 @@ const local=/^(localhost|127\.)/.test(location.hostname),Q=new URLSearchParams(l
 const box=$('#ph'),pill=$('#phP'),dot=$('#phD');
 let user=LS.get('sd_user')||'manadeeb.ksa',key=LS.get('sd_key'),ws=null,timer=0,run=0,gap=0,fails=0,hid=0,everLive=false,lastMsg=0,demo=0;$('#phU').value=user;$('#phK').value=key;
 /* الخط العربي: يتذكره الجوال، ويشتغل من أول ورقة بعد ما ينضغط */
-const cal=$('#phC');cal.checked=LS.get('pr_callig')==='1';const setCal=()=>{LS.set('pr_callig',cal.checked?'1':'');P()?.callig(cal.checked)};cal.onchange=setCal;addEventListener('printer-ready',setCal);
+const cal=$('#phC');cal.checked=LS.get('pr_callig')==='1';const setCal=()=>{LS.set('pr_callig',cal.checked?'1':'');const p=P();if(!p)return;p.callig(cal.checked);p.namer(j=>cal.checked&&said(j.id));p.tips(cal.checked?['اكتب اسمك في التعليقات','الداعم يكتب له الخطاط بالديواني']:[])};cal.onchange=setCal;addEventListener('printer-ready',setCal);
+/* الاسم اللي ينكتب بالخط العربي: من تعليق الشخص نفسه. "اسمي محمد" أو "اكتب محمد" أوضح شي، وتعليق قصير كله اسم يمشي بعد.
+   السلام والترحيب والضحك ما تنحسب. ولو ما كتب شي، ينكتب اسم حسابه */
+const names=new Map(),ASK=/^(?:(?:لو\s*سمحت|الله\s*يخليك|تكفى|تكفون|ممكن)\s*)?(?:(?:(?:(?:اكتب|ارسم|سو)(?:ي|وا)?(?:\s*(?:لي|لنا))?|ابي|أبي|ابغى|أبغى|ودي)\s*)?(?:اسمي|اسم)(?:\s*هو)?|(?:اكتب|ارسم)(?:ي|وا)?(?:\s*(?:لي|لنا))?|my\s+name\s+is)(?![\p{L}])[\s:：\-ـ]*/iu;
+const NOT=/^(?:ال)?سلام|^وعليكم|^هل[اآ]|^مرحب|^حي[اي]|^ياهلا|^يا\s*هلا|^شكر|^تسلم|^يعطيك|^الله|^ما\s*شاء|^تبارك|^ه{2,}|^خخ|^[اآ]ه+$|^واو|^حلو|^جميل|^روعه|^روعة|^كم\b|^متى|^وش\b|^ليش|^لا$|^نعم$|^ايه$|^اي$|^ok\b|^hi\b|^hello|^lol|^wow/iu;
+const said=id=>{const s=names.get(id);return s&&Date.now()-s.t<9e5?s.name:null};
+const heard=(u,text)=>{const id=uid(u);if(id==='?')return;let t=String(text||'').replace(/[\u0000-\u001f\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'').replace(/^(?:@\S+\s*)+/,'').trim();
+ const asked=ASK.test(t);if(asked)t=t.replace(ASK,'');t=t.replace(/[^\p{L}\p{M}\s]/gu,' ').replace(/\s+/g,' ').trim();
+ if(!t||[...t].length>24||t.split(' ').length>(asked?5:3)||!asked&&NOT.test(t))return;const o=names.get(id);if(o&&o.asked&&!asked&&Date.now()-o.t<9e5)return;   // "اسمي ..." stays until they say it again
+ names.set(id,{name:t,t:Date.now(),asked});if(names.size>3000)names.delete(names.keys().next().value);if(cal.checked)note(`${who(u)}: اسمه ${t}`);for(const q of waitName)if(q.id===id){q.ready=true;waitName.delete(q)}};
+const waitName=new Set();
 const log=[],note=t=>{log.unshift(t);log.length=Math.min(log.length,8);if(!box.hidden)feed()};
 const feed=()=>{const l=$('#phL');l.textContent='';if(!log.length)return;const b=document.createElement('b');b.textContent='آخر ما وصل';l.append(b);for(const t of log){const s=document.createElement('span');s.dir='auto';s.textContent=t;l.append(s)}};
 let pt=0;const say=(t,cls,ms)=>{clearTimeout(pt);pill.textContent=t;pill.className=(cls||'')+' on';if(ms)pt=setTimeout(()=>pill.classList.remove('on'),ms)},mark=c=>{dot.className=c};
@@ -17,7 +27,7 @@ const one=(src,ms)=>new Promise((ok,no)=>{const i=new Image;let t=setTimeout(()=
 const stat={d:0,v:0,x:0},cache=new Map();
 const fetchPic=async l=>{for(const u of l.slice(0,2))try{const i=await one(u,2500);stat.d++;return i}catch(e){}for(const u of l.slice(0,2))try{const i=await one(VIA+'?w=480&h=480&fit=inside&output=png&url='+encodeURIComponent(u),4000);stat.v++;return i}catch(e){}stat.x++;return null};
 const pic=(k,l)=>{if(!l.length)return Promise.resolve(null);if(!cache.has(k)){const p=fetchPic(l);cache.set(k,p);p.then(i=>{if(!i)cache.delete(k)});if(cache.size>140)cache.delete(cache.keys().next().value)}return cache.get(k)};
-const print=(j,a,b)=>{const q=P().add(j);if(!q){return}if(q!==j)return;Promise.all([a,b]).then(([x,y])=>{q.pic=x;q.gift=y;q.ready=true})};
+const print=(j,a,b)=>{const q=P().add(j);if(!q){return}if(q!==j)return;Promise.all([a,b]).then(([x,y])=>{q.pic=x;q.gift=y;if(!cal.checked||said(q.id)){q.ready=true;return}waitName.add(q);setTimeout(()=>{q.ready=true;waitName.delete(q)},15000)})};   // with the calligraphy on, a supporter gets 15 s to write the name
 /* كل من ظهر في البث: دخل أو علّق أو كبس أو تابع أو أرسل. منهم بس تختار الماكينة وقت الهدوء */
 const crowd=new Map(),face=u=>urls(u.profilePictureMedium,u.profilePictureLarge,u.profilePicture,u.avatarMedium,u.avatarThumb);
 const meet=u=>{const id=uid(u);if(id==='?'||!(u.nickname||u.uniqueId||u.displayId))return id;const c=crowd.get(id);if(c){if(face(u).length)c.u=u}else{crowd.set(id,{u,n:0,at:0});if(crowd.size>500)crowd.delete(crowd.keys().next().value)}stay(id,u);return id};
@@ -77,7 +87,7 @@ const isFollow=d=>{const k=String(d.common?.displayText?.key||d.displayType||'')
 function handle(m){const d=m.data||{};switch(m.type){
   case'WebcastGiftMessage':if(d.user&&!dup(d))gift(d);break;
   case'WebcastSocialMessage':if(d.user&&!dup(d)&&isFollow(d))follow(d.user);break;
-  case'WebcastChatMessage':if(EXTRA&&d.user&&!dup(d))chat(d.user,String(d.comment??d.content??'').slice(0,120));break;
+  case'WebcastChatMessage':if(d.user&&!dup(d)){const t=String(d.comment??d.content??'').slice(0,120);heard(d.user,t);if(EXTRA)chat(d.user,t)}break;
   case'WebcastLikeMessage':if(d.user&&!dup(d))like(d);break;
   case'WebcastMemberMessage':if(d.user&&!dup(d)&&(d.action===undefined||+d.action===1||/JOIN/i.test(d.action)))enter(d.user);break;
   case'room.status':if(d.state==='offline'||d.state==='ended')say('البث ما بدأ للحين','w');break}}
