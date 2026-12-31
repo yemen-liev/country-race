@@ -25,7 +25,7 @@ CL, CR = 340, 615             # the two cut columns (picture = plate columns)
 BAND = {CL: (340, 860), CR: (327, 844)}   # rows of the machine on each cut column (plate rows)
 EXTRA = 3.0                   # world units added on each side: paper 3 -> 9
 K = 0.503                     # the new picture is shown at this scale
-YC = 478                      # where row 0 of the new picture lands on the plate
+YC = 258                      # where row 0 of the new picture lands on the plate: the machine sits high, the paper runs down below it
 W, FULL = 1080, 2340
 rng = np.random.default_rng(7)
 
@@ -311,7 +311,7 @@ def build_plate():
     return out.astype(np.uint8), (u, v, sec, t)
 
 
-PLQ_SCALE, PLQ_Y = 0.74, 1640          # the plaque on the new plate: its size and the row of its centre
+PLQ_SCALE, PLQ_Y = 0.60, 262           # the plaque on the new plate, above the machine: its size and the row of its centre
 
 def place_plaque(img, plate):
     """Cuts the plaque out of the original plate and lays it, smaller, under the machine with a soft shadow."""
