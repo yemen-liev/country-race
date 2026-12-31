@@ -23,7 +23,9 @@ const heard=(u,text)=>{const id=uid(u);if(id==='?')return;let t=String(text||'')
  t=t.replace(/[^\p{L}\p{M}\s]/gu,' ').replace(/\s+/g,' ').trim();
  if(!asked){const a=t.match(/^(?:انا|أنا)\s+(.+)$/);if(a)t=a[1];if(!isName(t,u))return}
  if(!t||[...t].length>24||t.split(' ').length>(asked?4:3))return;
- const old=named.get(id);if(old){old.name=t;return}const j={id,name:t,why:'name',cal:tier(id),ready:true};if(P().add(j)===j){named.set(id,j);note(`${who(u)}: اسمه ${t}`)}};
+ // the same person can have another name written once the first sheet is out: a different name, 20 s apart, 5 in a stream at most
+ const old=named.get(id);if(old&&P().has(old)){old.name=t;return}if(old&&(norm(old.name)===norm(t)||Date.now()-old.at<2e4||old.k>=5))return;
+ const j={id,name:t,why:'name',cal:tier(id),ready:true,at:Date.now(),k:(old?.k||0)+1};if(P().add(j)===j){named.set(id,j);note(`${who(u)}: اسمه ${t}`)}};
 const log=[],note=t=>{log.unshift(t);log.length=Math.min(log.length,8);if(!box.hidden)feed()};
 const feed=()=>{const l=$('#phL');l.textContent='';if(!log.length)return;const b=document.createElement('b');b.textContent='آخر ما وصل';l.append(b);for(const t of log){const s=document.createElement('span');s.dir='auto';s.textContent=t;l.append(s)}};
 let pt=0;const say=(t,cls,ms)=>{clearTimeout(pt);pill.textContent=t;pill.className=(cls||'')+' on';if(ms)pt=setTimeout(()=>pill.classList.remove('on'),ms)},mark=c=>{dot.className=c};
