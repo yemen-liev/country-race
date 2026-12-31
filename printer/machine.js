@@ -130,6 +130,7 @@ const ez=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 // one tick = 1/60 s; the head follows the exact Blender run, frame by frame
 const tick=()=>{
  time++;
+ if(time%60===0)queue=queue.filter(q=>q.why!=='hi'||time-q.t0<7200);   // a welcome that waited two minutes is dropped: they may have left
  let nx=-1;if(ph==='idle'&&queue.length){nx=queue.findIndex(q=>q.ready);if(nx>0&&!rank(queue[0])&&time-queue[0].t0<360)nx=-1}   // a gift whose picture is still coming keeps its turn
  let mate=-1;if(nx>=0){mate=queue.findIndex((q,i)=>i!==nx&&q.ready);if(mate<0&&time-queue[nx].t0<PAIR&&!fast())nx=-1}   // two on every sheet: one alone waits a moment for company
  if(nx>=0){const L=[queue[nx]];if(mate>=0)L.push(queue[mate]);queue=queue.filter(q=>!L.includes(q));act.pg=page(L.map(j=>j.paint?own(j):art(kind(j),j.name,j.pic,j.gift,j.n,j.say)));act.k=Math.max(...L.map(kind));

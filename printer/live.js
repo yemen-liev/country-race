@@ -20,8 +20,8 @@ const print=(j,a,b)=>{const q=P().add(j);if(!q){return}if(q!==j)return;Promise.a
 const crowd=new Map(),face=u=>urls(u.profilePictureMedium,u.profilePictureLarge,u.profilePicture,u.avatarMedium,u.avatarThumb);
 const meet=u=>{const id=uid(u);if(id==='?'||!(u.nickname||u.uniqueId||u.displayId))return id;const c=crowd.get(id);if(c){if(face(u).length)c.u=u}else{crowd.set(id,{u,n:0,at:0});if(crowd.size>500)crowd.delete(crowd.keys().next().value)}stay(id,u);return id};
 const sheet=(u,why,say)=>{const id=uid(u),name=who(u),j={id,name,why,say},ok=P().add(j)===j;if(ok){const c=crowd.get(id);if(c){c.n++;c.at=Date.now()}pic('u'+id,face(u)).then(x=>{j.pic=x;j.ready=true})}return ok};
-/* اللي ينطبع: الداعم (هدية) قبل الكل، بعده المتابع الجديد، بعده اللي كبس 50 مرة.
-   التعليقات والدخول ووقت الهدوء والفعاليات (هويتي، جوازي، إهداء، شاي ولا قهوة، العائلة) ما تنطبع. EXTRA=true يرجعها */
+/* اللي ينطبع: الداعم (هدية) قبل الكل، بعده المتابع الجديد، بعده اللي كبس 50 مرة، وآخرهم الترحيب باللي يدخل البث.
+   التعليقات ووقت الهدوء والفعاليات (هويتي، جوازي، إهداء، شاي ولا قهوة، العائلة) ما تنطبع. EXTRA=true يرجعها */
 const EXTRA=false;
 /* متابعة: ورقة وحدة لكل شخص في البث */
 const fans=new Set();
@@ -49,9 +49,9 @@ const spoke=new Set(),chat=(u,text)=>{const id=meet(u);if(id==='?')return;const 
  if(spoke.has(id))return;if(sheet(u,'chat','شكرًا لتعليقك')){spoke.add(id);note(who(u)+': أول تعليق')}};
 /* 50 تكبيسة من نفس الشخص: اسمه وصورته مرة وحدة */
 const TAPS=50,taps=new Map(),like=d=>{const u=d.user,id=meet(u);if(id==='?')return;const n=taps.get(id)||0;if(n<0)return;const m=n+Math.max(1,+(d.likeCount??d.count)||1);if(m<TAPS){taps.set(id,m);return}if(sheet(u,'like','شكرًا على التكبيس')){taps.set(id,-1);note(who(u)+': 50 تكبيسة')}else taps.set(id,m)};
-/* أول 20 يدخلون البث: ورقة ترحيب لكل واحد، عشان الشاشة تتحرك من البداية */
-const HELLO=20,came=new Set();
-const enter=u=>{const id=meet(u);if(id==='?'||came.size>=HELLO||came.has(id)||fans.has(id))return;came.add(id);if(sheet(u,'hi','نوّرت البث'))note(`${who(u)}: دخل البث (${came.size} من ${HELLO})`)};
+/* كل من يدخل البث: ورقة ترحيب مرة وحدة، بعد الداعمين والمتابعين والتكبيس. اللي ينتظر دقيقتين ينشال (الماكينة) */
+const came=new Set();
+const enter=u=>{const id=meet(u);if(id==='?'||came.has(id)||fans.has(id))return;if(sheet(u,'hi','نوّرت البث')){came.add(id);note(`${who(u)}: دخل البث`)}};
 /* وقت الهدوء: تطبع اثنين من الموجودين على ورقة وحدة، والأولوية للي ما انطبع لهم. نفس الشخص ما يتكرر قبل نص دقيقة */
 let quiet=0;setInterval(()=>{if(!EXTRA||!run||document.hidden||dot.className!=='ok'||!P()?.idle())return void(quiet=0);if(++quiet<3)return;const L=[...crowd.values()].filter(c=>Date.now()-c.at>3e4);if(!L.length)return;L.sort((a,b)=>a.n-b.n||Math.random()-.5);quiet=0;for(const c of L.slice(0,2))sheet(c.u,'idle','نوّرت البث')},700);   // two at a time: they share one sheet
 /* ورقة التعليمات والسؤال: في وقتها، وبدون ما تزاحم الناس */
@@ -77,7 +77,7 @@ function handle(m){const d=m.data||{};switch(m.type){
   case'WebcastSocialMessage':if(d.user&&!dup(d)&&isFollow(d))follow(d.user);break;
   case'WebcastChatMessage':if(EXTRA&&d.user&&!dup(d))chat(d.user,String(d.comment??d.content??'').slice(0,120));break;
   case'WebcastLikeMessage':if(d.user&&!dup(d))like(d);break;
-  case'WebcastMemberMessage':if(EXTRA&&d.user&&!dup(d)&&(d.action===undefined||+d.action===1||/JOIN/i.test(d.action)))enter(d.user);break;
+  case'WebcastMemberMessage':if(d.user&&!dup(d)&&(d.action===undefined||+d.action===1||/JOIN/i.test(d.action)))enter(d.user);break;
   case'room.status':if(d.state==='offline'||d.state==='ended')say('البث ما بدأ للحين','w');break}}
 const url=()=>BASE+'?'+new URLSearchParams({uniqueId:user,apiKey:key,'features.bundleEvents':'true','features.schemaVersion':'v2'});
 function live(){if(everLive&&dot.className==='ok')return;everLive=true;gap=0;fails=0;mark('ok');say('متصل ببثك','k',3500);box.hidden=true}
@@ -101,7 +101,7 @@ $('#ph form').onsubmit=e=>{e.preventDefault();const u=$('#phU').value.trim().rep
   document.activeElement?.blur?.();user=u;key=k;$('#phU').value=u;LS.set('sd_user',u);LS.set('sd_key',k);if(demo){stopDemo();P().clear()}stop();everLive=false;gap=0;fails=0;box.hidden=true;sound();wake();P().half(true);if(!back){back=true;restore()}run=Date.now();connect()};
 /* تجربة بدون بث: نفس أشكال صفحة التجربة */
 function stopDemo(){clearInterval(demo);demo=0}
-$('#phT').onclick=()=>{stop();mark('');pill.classList.remove('on');box.hidden=true;sound();wake();stopDemo();P().half(true);P().tips([]);const N=['أبو فهد','نورة','سلطان','Khaled','أم ريان','ماجد','Sara','عبدالعزيز'],G=EXTRA?[['نوّرت البث','hi'],[0,20],['شكرًا لتعليقك','chat'],[3,60],['شكرًا على التكبيس','like'],[1,5],'card','pass','to','duel','guide']:[['متابع جديد',''],[0,20],['شكرًا على التكبيس','like'],['متابع جديد',''],[3,60],['شكرًا على التكبيس','like'],[1,5]];let i=0;const go=()=>{if(P().waiting()>3)return;const g=G[i%G.length],nm=N[i%8],pp=P().pic('p'+i%4+'.jpg'),X={card:()=>E.card({name:nm,pic:pp,no:i+1,title:title(E.isF(nm)),gold:i%2}),pass:()=>E.pass({name:nm,pic:pp,n:3}),to:()=>E.letterTo(nm,'محمد',E.WISH[i%8]),duel:()=>E.duel(E.TOP[(i/11|0)%4],62,38),guide:()=>E.guide}[g];if(X){P().add({id:'d'+i,name:nm,why:'event',ready:true,...X()});i++;return}const j={id:'d'+i,name:N[i%8],pic:P().pic('p'+i%4+'.jpg'),ready:true};if(typeof g[0]==='string')Object.assign(j,{say:g[0],why:g[1]});else Object.assign(j,{gid:'d'+g[0],n:g[1],coins:1,gift:P().pic('g'+g[0]+'.png')});P().add(j);i++};go();demo=setInterval(go,2500);say('هذي تجربة، ما هي بث','w',4000)};
+$('#phT').onclick=()=>{stop();mark('');pill.classList.remove('on');box.hidden=true;sound();wake();stopDemo();P().half(true);P().tips([]);const N=['أبو فهد','نورة','سلطان','Khaled','أم ريان','ماجد','Sara','عبدالعزيز'],G=EXTRA?[['نوّرت البث','hi'],[0,20],['شكرًا لتعليقك','chat'],[3,60],['شكرًا على التكبيس','like'],[1,5],'card','pass','to','duel','guide']:[['متابع جديد',''],[0,20],['نوّرت البث','hi'],['شكرًا على التكبيس','like'],['متابع جديد',''],[3,60],['نوّرت البث','hi'],['شكرًا على التكبيس','like'],[1,5]];let i=0;const go=()=>{if(P().waiting()>3)return;const g=G[i%G.length],nm=N[i%8],pp=P().pic('p'+i%4+'.jpg'),X={card:()=>E.card({name:nm,pic:pp,no:i+1,title:title(E.isF(nm)),gold:i%2}),pass:()=>E.pass({name:nm,pic:pp,n:3}),to:()=>E.letterTo(nm,'محمد',E.WISH[i%8]),duel:()=>E.duel(E.TOP[(i/11|0)%4],62,38),guide:()=>E.guide}[g];if(X){P().add({id:'d'+i,name:nm,why:'event',ready:true,...X()});i++;return}const j={id:'d'+i,name:N[i%8],pic:P().pic('p'+i%4+'.jpg'),ready:true};if(typeof g[0]==='string')Object.assign(j,{say:g[0],why:g[1]});else Object.assign(j,{gid:'d'+g[0],n:g[1],coins:1,gift:P().pic('g'+g[0]+'.png')});P().add(j);i++};go();demo=setInterval(go,2500);say('هذي تجربة، ما هي بث','w',4000)};
 /* ضغطة مطولة على الشاشة ترجع الإعدادات */
 let hold=0,at=null;const up=()=>{clearTimeout(hold);at=null},ask=()=>{at=null;if(box.hidden)menu(run?'الماكينة شغالة وراك. اضغط ابدأ عشان ترجع لها.':'')};
 addEventListener('pointerdown',e=>{if(!box.hidden)return;sound();clearTimeout(hold);at=[e.clientX,e.clientY];hold=setTimeout(ask,1400)});addEventListener('pointermove',e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>24)up()});addEventListener('pointerup',up);addEventListener('pointercancel',up);
